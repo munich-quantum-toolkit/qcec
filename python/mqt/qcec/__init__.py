@@ -15,6 +15,7 @@ See README.md or go to https://github.com/munich-quantum-toolkit/qcec for more i
 from __future__ import annotations
 
 import sys
+from importlib.metadata import version
 
 # On Windows, add MQT Core's DLL directory to the search path.
 if sys.platform == "win32":  # ruff:ignore[non-empty-init-module] This is actually required on Windows
@@ -30,10 +31,11 @@ if sys.platform == "win32":  # ruff:ignore[non-empty-init-module] This is actual
     del _dll_patch
 
 
-from ._version import version as __version__
 from .verify import verify
 from .verify_compilation_flow import verify_compilation
 from .verify_hard_timeout import verify_with_hard_timeout
+
+__version__ = version("mqt-qcec")
 
 __all__ = [
     "__version__",
