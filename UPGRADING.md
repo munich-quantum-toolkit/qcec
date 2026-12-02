@@ -136,7 +136,7 @@ Hilbert--Schmidt distance. For shallow circuits with few gates crossing a
 horizontal cut, the optional hybrid Schrödinger--Feynman (HSF) checker can be
 enabled with `check_approximate_equivalence=True` and `run_hsf_checker=True`.
 Usage and limitations are described in the
-[documentation](https://mqt.readthedocs.io/projects/qcec/en/stable/approximate_equivalence_checking.html).
+[documentation](https://mqt.readthedocs.io/projects/qcec/stable/approximate_equivalence_checking.html).
 
 ### Dynamic circuits
 
@@ -337,7 +337,7 @@ overall code quality and maintainability. Most notably, counterexamples are now
 returned as decision diagrams instead of dense arrays. This was made possible by
 the move to the MQT Core Python package, which now also exposes the underlying
 DD package to Python. The returned DDs have a
-[`get_vector()`](https://mqt.readthedocs.io/projects/core/en/v3.0.2/api/mqt/core/dd/#mqt.core.dd.VectorDD.get_vector)
+[`get_vector()`](https://mqt.readthedocs.io/projects/core/v3.0.2/api/mqt/core/dd/#mqt.core.dd.VectorDD.get_vector)
 method that can be used to convert them to a dense array if needed.
 
 MQT Core itself dropped support for several parsers in `v3.0.0`, including the

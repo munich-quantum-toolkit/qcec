@@ -31,31 +31,31 @@ backbone of the MQT.
 ## Key Features
 
 - Complementary equivalence checking engines:
-  [Decision-diagram construction](https://mqt.readthedocs.io/projects/qcec/en/stable/equivalence_checking.html#construction-equivalence-checker-using-decision-diagrams),
-  [Alternating DD](https://mqt.readthedocs.io/projects/qcec/en/stable/equivalence_checking.html#alternating-equivalence-checker-using-decision-diagrams),
-  [Simulation-based falsification](https://mqt.readthedocs.io/projects/qcec/en/stable/equivalence_checking.html#simulation-equivalence-checker-using-decision-diagrams),
+  [Decision-diagram construction](https://mqt.readthedocs.io/projects/qcec/stable/equivalence_checking.html#construction-equivalence-checker-using-decision-diagrams),
+  [Alternating DD](https://mqt.readthedocs.io/projects/qcec/stable/equivalence_checking.html#alternating-equivalence-checker-using-decision-diagrams),
+  [Simulation-based falsification](https://mqt.readthedocs.io/projects/qcec/stable/equivalence_checking.html#simulation-equivalence-checker-using-decision-diagrams),
   and
-  [ZX-calculus rewriting](https://mqt.readthedocs.io/projects/qcec/en/stable/equivalence_checking.html#zx-calculus-equivalence-checker)—coordinated
+  [ZX-calculus rewriting](https://mqt.readthedocs.io/projects/qcec/stable/equivalence_checking.html#zx-calculus-equivalence-checker)—coordinated
   in an automated
-  [equivalence checking flow](https://mqt.readthedocs.io/projects/qcec/en/stable/equivalence_checking.html#resulting-equivalence-checking-flow)
+  [equivalence checking flow](https://mqt.readthedocs.io/projects/qcec/stable/equivalence_checking.html#resulting-equivalence-checking-flow)
   to prove equivalence or quickly find counterexamples.
 - Approximate equivalence checking with the projective Hilbert--Schmidt
   distance, including a standalone hybrid Schrödinger--Feynman checker for
   shallow circuits with few cross-cut gates.
-  [Guide](https://mqt.readthedocs.io/projects/qcec/en/latest/approximate_equivalence_checking.html)
+  [Guide](https://mqt.readthedocs.io/projects/qcec/latest/approximate_equivalence_checking.html)
 - Compilation flow verification: validate transpiled/compiled circuits incl.
   layout permutations and measurements.
-  [Guide](https://mqt.readthedocs.io/projects/qcec/en/stable/compilation_flow_verification.html)
+  [Guide](https://mqt.readthedocs.io/projects/qcec/stable/compilation_flow_verification.html)
 - Parameterized circuits: prove or refute equivalence with symbolic parameters.
-  [Guide](https://mqt.readthedocs.io/projects/qcec/en/stable/parametrized_circuits.html)
+  [Guide](https://mqt.readthedocs.io/projects/qcec/stable/parametrized_circuits.html)
 - Partial equivalence: compare measured output distributions, handling ancillary
   and garbage qubits.
-  [Guide](https://mqt.readthedocs.io/projects/qcec/en/stable/partial_equivalence.html)
+  [Guide](https://mqt.readthedocs.io/projects/qcec/stable/partial_equivalence.html)
 - Python-first API and Qiskit integration: pass `QuantumCircuit` or OpenQASM;
   one-call `verify()` or `verify_compilation()`.
-  [Quickstart](https://mqt.readthedocs.io/projects/qcec/en/stable/quickstart.html)
+  [Quickstart](https://mqt.readthedocs.io/projects/qcec/stable/quickstart.html)
   •
-  [API](https://mqt.readthedocs.io/projects/qcec/en/stable/api/mqt/qcec/index.html)
+  [API](https://mqt.readthedocs.io/projects/qcec/stable/api/mqt/qcec/index.html)
 - Efficient and portable: C++20 core with DD engines and ZX backend, prebuilt
   wheels for Linux/macOS/Windows via [PyPI](https://pypi.org/project/mqt.qcec/).
 
@@ -101,7 +101,7 @@ To support this endeavor, please consider:
   requests
 - Citing the MQT in your publications (see [Cite This](#cite-this))
 - Citing our research in your publications (see
-  [References](https://mqt.readthedocs.io/projects/qcec/en/stable/references.html))
+  [References](https://mqt.readthedocs.io/projects/qcec/stable/references.html))
 - Using the MQT in research and teaching, and sharing feedback and use cases
 - Sponsoring us on GitHub: <https://github.com/sponsors/munich-quantum-toolkit>
 
