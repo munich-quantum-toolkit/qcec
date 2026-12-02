@@ -37,10 +37,11 @@ set(MQT_CORE_MINIMUM_VERSION 3.12.0
     CACHE STRING "MQT Core minimum version")
 set(MQT_CORE_VERSION 3.12.0
     CACHE STRING "MQT Core version")
-set(MQT_CORE_REV "4012aa9c4e497561d56bea678e532fd38c24c421"
+# renovate: datasource=github-tags depName=munich-quantum-toolkit/core
+set(MQT_CORE_REV "4012aa9c4e497561d56bea678e532fd38c24c421" # tag=v3.12.0
     CACHE STRING "MQT Core identifier (tag, branch or commit hash)")
 set(MQT_CORE_REPO_OWNER "munich-quantum-toolkit"
-	  CACHE STRING "MQT Core repository owner (change when using a fork)")
+    CACHE STRING "MQT Core repository owner (change when using a fork)")
 # cmake-format: on
 FetchContent_Declare(
   mqt-core
@@ -49,10 +50,10 @@ FetchContent_Declare(
   EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${MQT_CORE_MINIMUM_VERSION})
 list(APPEND FETCH_PACKAGES mqt-core)
 
-set(JSON_VERSION
-    3.12.0
-    CACHE STRING "nlohmann_json version")
-set(JSON_URL https://github.com/nlohmann/json/releases/download/v${JSON_VERSION}/json.tar.xz)
+# renovate: datasource=github-releases depName=nlohmann/json
+set(JSON_TAG v3.12.0)
+string(REGEX REPLACE "^v" "" JSON_VERSION "${JSON_TAG}")
+set(JSON_URL https://github.com/nlohmann/json/releases/download/${JSON_TAG}/json.tar.xz)
 FetchContent_Declare(nlohmann_json URL ${JSON_URL} SYSTEM FIND_PACKAGE_ARGS ${JSON_VERSION})
 list(APPEND FETCH_PACKAGES nlohmann_json)
 
@@ -73,10 +74,15 @@ if(BUILD_MQT_QCEC_TESTS)
       ON
       CACHE BOOL "" FORCE)
   set(GTEST_VERSION
-      1.17.0
-      CACHE STRING "Google Test version")
-  set(GTEST_URL https://github.com/google/googletest/archive/refs/tags/v${GTEST_VERSION}.tar.gz)
-  FetchContent_Declare(googletest URL ${GTEST_URL} FIND_PACKAGE_ARGS ${GTEST_VERSION} NAMES GTest)
+      1.18.0
+      CACHE STRING "Minimum installed GoogleTest version")
+  # renovate: datasource=github-tags depName=google/googletest
+  set(GTEST_REV
+      "063de7e9578f82b369302001269680b4b1553359" # tag=v1.18.0
+      CACHE STRING "GoogleTest source revision")
+  FetchContent_Declare(
+    googletest URL https://github.com/google/googletest/archive/${GTEST_REV}.tar.gz
+                   EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS ${GTEST_VERSION} NAMES GTest)
   list(APPEND FETCH_PACKAGES googletest)
 endif()
 
