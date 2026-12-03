@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#1164])
+  ([**@denialhaag**])
 - ⬆️ Require Python 3.11.5 or newer ([#1146]) ([**@denialhaag**])
 
 ### Fixed
@@ -377,8 +379,9 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [3.0.0]: https://github.com/munich-quantum-toolkit/qcec/releases/tag/v3.0.0
 [2.8.2]: https://github.com/munich-quantum-toolkit/qcec/releases/tag/v2.8.2
 
-<!-- PR links -->
+<!-- PR links (sorted by PR number in descending order) -->
 
+[#1164]: https://github.com/munich-quantum-toolkit/qcec/pull/1164
 [#1155]: https://github.com/munich-quantum-toolkit/qcec/pull/1155
 [#1146]: https://github.com/munich-quantum-toolkit/qcec/pull/1146
 [#1135]: https://github.com/munich-quantum-toolkit/qcec/pull/1135
