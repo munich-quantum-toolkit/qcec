@@ -21,6 +21,11 @@ releases may include breaking changes.
 - 🐛 Preserve the Pauli X echo when translating ECR gates to ZX diagrams
   ([#1155]) ([**@burgholzer**])
 
+### Removed
+
+- 🔥 Remove the attribute for querying the version of the Python package
+  ([#1166]) ([**@denialhaag**])
+
 ## [3.12.0] - 2026-11-08
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#3120)._
@@ -381,6 +386,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1166]: https://github.com/munich-quantum-toolkit/qcec/pull/1166
 [#1164]: https://github.com/munich-quantum-toolkit/qcec/pull/1164
 [#1155]: https://github.com/munich-quantum-toolkit/qcec/pull/1155
 [#1146]: https://github.com/munich-quantum-toolkit/qcec/pull/1146
