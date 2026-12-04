@@ -74,7 +74,7 @@ downloaded and installed.
 Verify the installation:
 
 ```console
-python -c "import mqt.qcec; print(mqt.qcec.__version__)"
+python -c "from importlib.metadata import version; print(version('mqt.qcec'))"
 ```
 
 This prints the installed package version.

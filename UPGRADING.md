@@ -12,6 +12,12 @@ If you previously verified circuits containing ECR gates with the ZX checker
 enabled, rerun those checks after upgrading. The ZX checker could treat ECR as
 the identity and incorrectly report equivalence.
 
+### Python version queries
+
+This release removes the attribute for querying the version of the Python
+package, `mqt.qcec.__version__`. Use `importlib.metadata.version("mqt-qcec")` to
+query the installed version.
+
 ## [3.12.0]
 
 This release updates the minimum required `mqt-core` version to 3.12.0. Rebuild
