@@ -204,13 +204,11 @@ TEST_F(ZXTest, Ancilla) {
   EXPECT_TRUE(ecm->getResults().consideredEquivalent());
 }
 
-TEST_F(ZXTest, ZXWrongAncilla) {
+TEST_F(ZXTest, NegativeControlOnZeroAncilla) {
   using namespace qc::literals;
 
   auto qc1 = qc::QuantumComputation(1);
   auto qc2 = qc::QuantumComputation(2);
-  qc::Permutation p1{};
-  p1[0] = 0;
   qc1.x(0);
   qc2.cx(1_nc, 0);
   qc2.setLogicalQubitAncillary(1);
@@ -220,8 +218,7 @@ TEST_F(ZXTest, ZXWrongAncilla) {
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);
   ecm->run();
 
-  EXPECT_EQ(ecm->getResults().equivalence,
-            ec::EquivalenceCriterion::NoInformation);
+  EXPECT_EQ(ecm->equivalence(), ec::EquivalenceCriterion::Equivalent);
 }
 
 TEST_F(ZXTest, ZXConfiguredForInvalidCircuitParallel) {

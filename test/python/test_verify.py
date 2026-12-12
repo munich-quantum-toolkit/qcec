@@ -146,6 +146,22 @@ def test_cpp_exception_propagation_internal() -> None:
         verify(qc, qc, configuration=config)
 
 
+def test_zx_negative_control() -> None:
+    """Check that ZX preserves control polarity, including in a three-CX sequence."""
+    header = 'OPENQASM 3.0; include "stdgates.inc"; qubit[2] q; '
+    positive = "cx q[0], q[1];"
+    negative = "negctrl @ x q[0], q[1];"
+    expanded = "x q[0]; cx q[0], q[1]; x q[0];"
+
+    result = verify(header + negative, header + positive, method="zx")
+    assert result.equivalence == EquivalenceCriterion.probably_not_equivalent
+    assert verify(header + negative, header + expanded, method="zx").considered_equivalent()
+
+    outer = "cx q[1], q[0];"
+    result = verify(header + outer + negative + outer, header + "swap q[0], q[1];", method="zx")
+    assert result.equivalence == EquivalenceCriterion.probably_not_equivalent
+
+
 def test_zx_ecr() -> None:
     """Check that ZX preserves the ECR decomposition and operand order."""
     circuit = QuantumCircuit(2)
