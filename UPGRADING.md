@@ -6,6 +6,14 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### ZX equivalence checks with negative controls
+
+If you verified circuits with negative controls while the ZX checker was
+enabled, rerun those checks after upgrading. This includes dynamic circuits
+where deferring measurements turned a condition such as `if (c == 0)` into a
+negative control. The ZX checker could treat negative controls as positive and
+incorrectly report equivalence.
+
 ### ZX equivalence checks with ECR gates
 
 If you previously verified circuits containing ECR gates with the ZX checker

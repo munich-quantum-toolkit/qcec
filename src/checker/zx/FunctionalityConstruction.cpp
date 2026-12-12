@@ -16,6 +16,7 @@
 #include "ir/Permutation.hpp"
 #include "ir/QuantumComputation.hpp"
 #include "ir/operations/CompoundOperation.hpp"
+#include "ir/operations/Control.hpp"
 #include "ir/operations/Expression.hpp"
 #include "ir/operations/OpType.hpp"
 #include "ir/operations/SymbolicOperation.hpp"
@@ -37,7 +38,10 @@ bool FunctionalityConstruction::checkSwap(const op_it& it, const op_it& end,
     const auto& op1 = *(it + 1);
     const auto& op2 = *(it + 2);
     if (op1->getType() == qc::OpType::X && op2->getType() == qc::OpType::X &&
-        op1->getNcontrols() == 1 && op2->getNcontrols() == 1) {
+        op1->getNcontrols() == 1 && op2->getNcontrols() == 1 &&
+        (*it)->getControls().begin()->type == qc::Control::Type::Pos &&
+        op1->getControls().begin()->type == qc::Control::Type::Pos &&
+        op2->getControls().begin()->type == qc::Control::Type::Pos) {
       const auto tar1 = p.at(op1->getTargets().front());
       const auto tar2 = p.at(op2->getTargets().front());
       const auto ctrl1 = p.at((*op1->getControls().begin()).qubit);
@@ -1052,7 +1056,19 @@ FunctionalityConstruction::op_it FunctionalityConstruction::parseCompoundOp(
     return it + 1;
   }
 
-  return parseOp(diag, it, end, qubits, initialLayout);
+  // Conjugate the gate by X on each negative control.
+  const auto flipNegativeControls = [&] {
+    for (const auto& control : op->getControls()) {
+      if (control.type == qc::Control::Type::Neg) {
+        addXSpider(diag, static_cast<Qubit>(initialLayout.at(control.qubit)),
+                   qubits, PiExpression(PiRational(1, 1)));
+      }
+    }
+  };
+  flipNegativeControls();
+  const auto next = parseOp(diag, it, end, qubits, initialLayout);
+  flipNegativeControls();
+  return next;
 }
 
 ZXDiagram FunctionalityConstruction::buildFunctionality(
