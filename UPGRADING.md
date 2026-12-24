@@ -8,6 +8,13 @@ of changes including minor and patch releases, please refer to the
 
 ## [3.12.1]
 
+### ZX equivalence checks with controlled rotations
+
+If you verified circuits containing controlled rotations with the ZX checker
+enabled, rerun those checks after upgrading. The ZX checker could discard a
+relative phase when reducing rotation angles modulo 2π and incorrectly report
+equivalence.
+
 ### ZX equivalence checks with negative controls
 
 If you verified circuits with negative controls while the ZX checker was
