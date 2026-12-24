@@ -291,7 +291,7 @@ TEST_F(ZXFunctionalityTest, Compound) {
 
 TEST_F(ZXFunctionalityTest, CRZ) {
   qc = qc::QuantumComputation(2);
-  qc.crz(PI / 2, 0, 1);
+  qc.crz((PI / 2) + (2 * PI), 0, 1);
 
   auto qcPrime = qc::QuantumComputation(2);
 
@@ -299,6 +299,7 @@ TEST_F(ZXFunctionalityTest, CRZ) {
   qcPrime.rz(-PI / 4, 1);
   qcPrime.cx(0, 1);
   qcPrime.rz(PI / 4, 1);
+  qcPrime.z(0);
 
   checkEquivalence(qc, qcPrime, {0, 1});
 }
@@ -644,6 +645,7 @@ TEST_F(ZXFunctionalityTest, MCRzz) {
 
   auto qcPrime = qc::QuantumComputation(4);
   qcPrime.mcrzz(qc::PI_2 / 3, {0, 1}, 2, 3);
+  qcPrime.cz(0, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1, 2, 3});
 }
@@ -655,6 +657,7 @@ TEST_F(ZXFunctionalityTest, MCRxx) {
 
   auto qcPrime = qc::QuantumComputation(4);
   qcPrime.mcrxx(qc::PI_2 / 3, {0, 1}, 2, 3);
+  qcPrime.cz(0, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1, 2, 3});
 }
@@ -666,6 +669,7 @@ TEST_F(ZXFunctionalityTest, MCRzx) {
 
   auto qcPrime = qc::QuantumComputation(4);
   qcPrime.mcrzx(qc::PI_2 / 3, {0, 1}, 2, 3);
+  qcPrime.cz(0, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1, 2, 3});
 }
@@ -681,19 +685,19 @@ TEST_F(ZXFunctionalityTest, MCRx0) {
 
 TEST_F(ZXFunctionalityTest, MCRx1) {
   qc = qc::QuantumComputation(2);
-  qc.mcrx(PI / 4, {0}, 1);
+  qc.mcrx(-2 * PI, {0}, 1);
 
   auto qcPrime = qc::QuantumComputation(2);
-  qcPrime.mcrx(PI / 4, {0}, 1);
+  qcPrime.z(0);
   checkEquivalence(qc, qcPrime, {0, 1});
 }
 
 TEST_F(ZXFunctionalityTest, MCRx2) {
   qc = qc::QuantumComputation(3);
-  qc.mcrx(PI / 4, {0, 1}, 2);
+  qc.mcrx(2 * PI, {0, 1}, 2);
 
   auto qcPrime = qc::QuantumComputation(3);
-  qcPrime.mcrx(PI / 4, {0, 1}, 2);
+  qcPrime.cz(0, 1);
   checkEquivalence(qc, qcPrime, {0, 1, 2});
 }
 
