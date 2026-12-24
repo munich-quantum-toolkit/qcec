@@ -10,6 +10,11 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+
+- 🐛 Preserve the angle of XXplusYY and XXminusYY gates in the ZX checker
+  ([#1197]) ([**@Arnav123-s**])
+
 ## [3.12.1] - 2026-12-24
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#3121)._
@@ -395,6 +400,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1197]: https://github.com/munich-quantum-toolkit/qcec/pull/1197
 [#1191]: https://github.com/munich-quantum-toolkit/qcec/pull/1191
 [#1176]: https://github.com/munich-quantum-toolkit/qcec/pull/1176
 [#1166]: https://github.com/munich-quantum-toolkit/qcec/pull/1166
@@ -463,6 +469,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [**@simon1hofmann**]: https://github.com/simon1hofmann
 [**@TeWas**]: https://github.com/TeWas
 [**@DongjaeLee-Dd2dD2**]: https://github.com/DongjaeLee-Dd2dD2
+[**@Arnav123-s**]: https://github.com/Arnav123-s
 
 <!-- General links -->
 
