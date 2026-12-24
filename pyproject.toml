@@ -17,7 +17,7 @@ requires = [
 
 [project]
 name = "mqt-qcec"
-version = "3.12.1.dev0"
+version = "3.12.1"
 import-names = [ "mqt.qcec" ]
 import-namespaces = [ "mqt" ]
 description = "A tool for Quantum Circuit Equivalence Checking"
