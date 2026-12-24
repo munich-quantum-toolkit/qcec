@@ -1617,7 +1617,7 @@ wheels = [
 
 [[package]]
 name = "mqt-qcec"
-version = "3.12.1"
+version = "3.12.2.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "mqt-core" },
