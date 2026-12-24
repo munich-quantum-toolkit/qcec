@@ -261,23 +261,6 @@ void FunctionalityConstruction::addRzx(
   }
 }
 
-void FunctionalityConstruction::addMcrzz(
-    ZXDiagram& diag, const PiExpression& phase,
-    const std::vector<Qubit>& controls, const Qubit target, const Qubit target2,
-    std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedPhase) {
-  addRzz(diag, phase / 2, target, target2, qubits,
-         unconvertedPhase.has_value()
-             ? std::optional<double>(unconvertedPhase.value() / 2)
-             : std::nullopt);
-  addMcx(diag, controls, target, qubits);
-  addRzz(diag, -phase / 2, target, target2, qubits,
-         unconvertedPhase.has_value()
-             ? std::optional<double>(-unconvertedPhase.value() / 2)
-             : std::nullopt);
-  addMcx(diag, controls, target, qubits);
-}
-
 void FunctionalityConstruction::addDcx(ZXDiagram& diag, const Qubit qubit1,
                                        const Qubit qubit2,
                                        std::vector<Vertex>& qubits) {
@@ -330,11 +313,11 @@ void FunctionalityConstruction::addMcrccx(
     addCrccx(diag, controls.front(), qubit0, qubit1, qubit2, qubits);
     return;
   }
-  addMcrz(diag, PiExpression(PiRational(1, 2)), controls, qubit2, qubits);
-  addMcrx(diag, PiExpression(PiRational(1, 2)), controls, qubit2, qubits);
+  addMcrz(diag, PiExpression(PiRational(1, 4)), controls, qubit2, qubits);
+  addMcrx(diag, PiExpression(PiRational(1, 4)), controls, qubit2, qubits);
   addMcz(diag, controls, qubit2, qubits);
-  addMcrx(diag, PiExpression(-PiRational(1, 2)), controls, qubit2, qubits);
-  addMcrz(diag, PiExpression(-PiRational(1, 2)), controls, qubit2, qubits);
+  addMcrx(diag, PiExpression(-PiRational(1, 4)), controls, qubit2, qubits);
+  addMcrz(diag, PiExpression(-PiRational(1, 4)), controls, qubit2, qubits);
   addMcphase(diag, PiExpression(PiRational(1, 4)), controls, qubit2, qubits);
   auto mergedControls = controls;
   mergedControls.emplace_back(qubit1);
@@ -346,11 +329,11 @@ void FunctionalityConstruction::addMcrccx(
   mergedControls.back() = qubit1;
   addMcx(diag, mergedControls, qubit2, qubits);
   addMcphase(diag, PiExpression(PiRational(-1, 4)), controls, qubit2, qubits);
-  addMcrz(diag, PiExpression(PiRational(1, 2)), controls, qubit2, qubits);
-  addMcrx(diag, PiExpression(PiRational(1, 2)), controls, qubit2, qubits);
+  addMcrz(diag, PiExpression(PiRational(1, 4)), controls, qubit2, qubits);
+  addMcrx(diag, PiExpression(PiRational(1, 4)), controls, qubit2, qubits);
   addMcz(diag, controls, qubit2, qubits);
-  addMcrx(diag, PiExpression(-PiRational(1, 2)), controls, qubit2, qubits);
-  addMcrz(diag, PiExpression(-PiRational(1, 2)), controls, qubit2, qubits);
+  addMcrx(diag, PiExpression(-PiRational(1, 4)), controls, qubit2, qubits);
+  addMcrz(diag, PiExpression(-PiRational(1, 4)), controls, qubit2, qubits);
 }
 
 void FunctionalityConstruction::addXXplusYY(
@@ -478,49 +461,46 @@ void FunctionalityConstruction::addCcz(ZXDiagram& diag, const Qubit ctrl0,
   addCnot(diag, ctrl0, ctrl1, qubits);
 }
 
-void FunctionalityConstruction::addCrx(ZXDiagram& diag,
-                                       const PiExpression& phase,
-                                       const Qubit control, const Qubit target,
-                                       std::vector<Vertex>& qubits) {
-  addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
-  addCrz(diag, phase, control, target, qubits);
-  addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
-}
-
 void FunctionalityConstruction::addMcrx(ZXDiagram& diag,
-                                        const PiExpression& phase,
+                                        const PiExpression& halfPhase,
                                         const std::vector<Qubit>& controls,
                                         const Qubit target,
                                         std::vector<Vertex>& qubits) {
   addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
-  addMcrz(diag, phase, controls, target, qubits);
+  addMcrz(diag, halfPhase, controls, target, qubits);
   addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
 }
 
 void FunctionalityConstruction::addCrz(ZXDiagram& diag,
-                                       const PiExpression& phase,
+                                       const PiExpression& halfPhase,
                                        const Qubit control, const Qubit target,
                                        std::vector<Vertex>& qubits) {
   // CRZ decomposition uses reversed CNOT direction
-  addZSpider(diag, target, qubits, phase / 2);
+  addZSpider(diag, target, qubits, halfPhase);
   // NOLINTNEXTLINE(readability-suspicious-call-argument)
   addCnot(diag, target, control, qubits);
-  addZSpider(diag, control, qubits, -phase / 2);
+  addZSpider(diag, control, qubits, -halfPhase);
   // NOLINTNEXTLINE(readability-suspicious-call-argument)
   addCnot(diag, target, control, qubits);
 }
 
 void FunctionalityConstruction::addMcrz(ZXDiagram& diag,
-                                        const PiExpression& phase,
+                                        const PiExpression& halfPhase,
                                         std::vector<Qubit> controls,
                                         const Qubit target,
                                         std::vector<Vertex>& qubits) {
+  if (controls.size() == 1) {
+    addCrz(diag, halfPhase, controls.front(), target, qubits);
+    return;
+  }
   const Qubit nextControl = controls.back();
   controls.pop_back();
 
-  addCrz(diag, phase / 2, nextControl, target, qubits);
+  auto quarterPhase = halfPhase / 2.0;
+  quarterPhase.setConst(halfPhase.getConst() / 2);
+  addCrz(diag, quarterPhase, nextControl, target, qubits);
   addMcx(diag, controls, target, qubits);
-  addCrz(diag, -phase / 2, nextControl, target, qubits);
+  addCrz(diag, -quarterPhase, nextControl, target, qubits);
   addMcx(diag, controls, target, qubits);
 }
 
@@ -635,6 +615,9 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     }
     return it + 1;
   }
+
+  // Halve controlled rotations before PiRational reduces the angle modulo 2π.
+  const auto halfPhase = [&] { return parseParam(op.get(), 0, 0.5); };
 
   if (!op->isControlled()) {
     // single qubit gates
@@ -856,11 +839,11 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
                    EdgeType::Hadamard);
       break;
     case qc::OpType::RZ:
-      addCrz(diag, parseParam(op.get(), 0), ctrl, target, qubits);
+      addMcrz(diag, halfPhase(), {ctrl}, target, qubits);
       break;
 
     case qc::OpType::RX:
-      addCrx(diag, parseParam(op.get(), 0), ctrl, target, qubits);
+      addMcrx(diag, halfPhase(), {ctrl}, target, qubits);
       break;
     case qc::OpType::I:
       break;
@@ -926,10 +909,10 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
                  qubits);
       break;
     case qc::OpType::RZ:
-      addMcrz(diag, parseParam(op.get(), 0), {ctrl0, ctrl1}, target, qubits);
+      addMcrz(diag, halfPhase(), {ctrl0, ctrl1}, target, qubits);
       break;
     case qc::OpType::RX:
-      addMcrx(diag, parseParam(op.get(), 0), {ctrl0, ctrl1}, target, qubits);
+      addMcrx(diag, halfPhase(), {ctrl0, ctrl1}, target, qubits);
       break;
     default:
       throw ZXException("Unsupported multi-control operation (" +
@@ -970,10 +953,10 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
                  qubits);
       break;
     case qc::OpType::RZ:
-      addMcrz(diag, parseParam(op.get(), 0), controls, target, qubits);
+      addMcrz(diag, halfPhase(), controls, target, qubits);
       break;
     case qc::OpType::RX:
-      addMcrx(diag, parseParam(op.get(), 0), controls, target, qubits);
+      addMcrx(diag, halfPhase(), controls, target, qubits);
       break;
     default:
       throw ZXException("Unsupported multi-control operation (" +
@@ -994,40 +977,23 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     case qc::OpType::SWAP:
       addMcswap(diag, controls, target, target2, qubits);
       break;
-    case qc::OpType::RZZ: {
-      const auto& phase = parseParam(op.get(), 0);
-      if (phase.isConstant()) {
-        addMcrzz(diag, phase, controls, target, target2, qubits,
-                 op->getParameter().at(0));
-      } else {
-        addMcrzz(diag, phase, controls, target, target2, qubits);
-      }
-      break;
-    }
-    case qc::OpType::RXX: {
-      const auto& phase = parseParam(op.get(), 0);
-      addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
-      addZSpider(diag, target2, qubits, PiExpression(), EdgeType::Hadamard);
-      if (phase.isConstant()) {
-        addMcrzz(diag, phase, controls, target, target2, qubits,
-                 op->getParameter().at(0));
-      } else {
-        addMcrzz(diag, phase, controls, target, target2, qubits);
-      }
-      addZSpider(diag, target2, qubits, PiExpression(), EdgeType::Hadamard);
-      addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
-      break;
-    }
+    case qc::OpType::RZZ:
+    case qc::OpType::RXX:
     case qc::OpType::RZX: {
-      const auto& phase = parseParam(op.get(), 0);
-      addZSpider(diag, target2, qubits, PiExpression(), EdgeType::Hadamard);
-      if (phase.isConstant()) {
-        addMcrzz(diag, phase, controls, target, target2, qubits,
-                 op->getParameter().at(0));
-      } else {
-        addMcrzz(diag, phase, controls, target, target2, qubits);
-      }
-      addZSpider(diag, target2, qubits, PiExpression(), EdgeType::Hadamard);
+      // Rotate the parity in the Z basis.
+      const auto basisChange = [&] {
+        if (op->getType() == qc::OpType::RXX) {
+          addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
+        }
+        if (op->getType() != qc::OpType::RZZ) {
+          addZSpider(diag, target2, qubits, PiExpression(), EdgeType::Hadamard);
+        }
+      };
+      basisChange();
+      addCnot(diag, target, target2, qubits);
+      addMcrz(diag, halfPhase(), controls, target2, qubits);
+      addCnot(diag, target, target2, qubits);
+      basisChange();
       break;
     }
     default:
@@ -1196,19 +1162,16 @@ bool FunctionalityConstruction::transformableToZX(const qc::Operation* op) {
 }
 
 PiExpression FunctionalityConstruction::parseParam(const qc::Operation* op,
-                                                   const std::size_t i) {
+                                                   const std::size_t i,
+                                                   const double scale) {
   if (const auto* symbOp = dynamic_cast<const qc::SymbolicOperation*>(op)) {
-    return toPiExpr(symbOp->getParameter(i));
+    auto param = symbOp->getParameter(i);
+    if (auto* expr = std::get_if<qc::Symbolic>(&param)) {
+      *expr *= scale;
+      return expr->convert<PiRational>();
+    }
   }
-  return PiExpression{PiRational{op->getParameter().at(i)}};
-}
-
-PiExpression
-FunctionalityConstruction::toPiExpr(const qc::SymbolOrNumber& param) {
-  if (std::holds_alternative<double>(param)) {
-    return PiExpression{PiRational{std::get<double>(param)}};
-  }
-  return std::get<qc::Symbolic>(param).convert<PiRational>();
+  return PiExpression{PiRational{op->getParameter().at(i) * scale}};
 }
 
 } // namespace ec::zx

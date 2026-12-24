@@ -18,6 +18,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Preserve the relative phase of controlled rotations in the ZX checker
+  ([#1191]) ([**@burgholzer**])
 - 🐛 Preserve negative controls when translating gates to ZX diagrams ([#1176])
   ([**@burgholzer**])
 - 🐛 Preserve the Pauli X echo when translating ECR gates to ZX diagrams
@@ -388,6 +390,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1191]: https://github.com/munich-quantum-toolkit/qcec/pull/1191
 [#1176]: https://github.com/munich-quantum-toolkit/qcec/pull/1176
 [#1166]: https://github.com/munich-quantum-toolkit/qcec/pull/1166
 [#1164]: https://github.com/munich-quantum-toolkit/qcec/pull/1164

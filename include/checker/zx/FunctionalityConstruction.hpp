@@ -109,11 +109,6 @@ protected:
   addRzx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
          Qubit target2, std::vector<Vertex>& qubits,
          const std::optional<double>& unconvertedPhase = std::nullopt);
-  static void
-  addMcrzz(ZXDiagram& diag, const PiExpression& phase,
-           const std::vector<Qubit>& controls, Qubit target, Qubit target2,
-           std::vector<Vertex>& qubits,
-           const std::optional<double>& unconvertedPhase = std::nullopt);
   static void addDcx(ZXDiagram& diag, Qubit qubit1, Qubit qubit2,
                      std::vector<Vertex>& qubits);
   static void addRccx(ZXDiagram& diag, Qubit qubit0, Qubit qubit1, Qubit qubit2,
@@ -137,14 +132,12 @@ protected:
                      std::vector<Vertex>& qubits);
   static void addCcz(ZXDiagram& diag, Qubit ctrl0, Qubit ctrl1, Qubit target,
                      std::vector<Vertex>& qubits);
-  static void addCrx(ZXDiagram& diag, const PiExpression& phase, Qubit control,
-                     Qubit target, std::vector<Vertex>& qubits);
-  static void addMcrx(ZXDiagram& diag, const PiExpression& phase,
+  static void addMcrx(ZXDiagram& diag, const PiExpression& halfPhase,
                       const std::vector<Qubit>& controls, Qubit target,
                       std::vector<Vertex>& qubits);
-  static void addCrz(ZXDiagram& diag, const PiExpression& phase, Qubit control,
-                     Qubit target, std::vector<Vertex>& qubits);
-  static void addMcrz(ZXDiagram& diag, const PiExpression& phase,
+  static void addCrz(ZXDiagram& diag, const PiExpression& halfPhase,
+                     Qubit control, Qubit target, std::vector<Vertex>& qubits);
+  static void addMcrz(ZXDiagram& diag, const PiExpression& halfPhase,
                       std::vector<Qubit> controls, Qubit target,
                       std::vector<Vertex>& qubits);
   static void addMcxWithDirtyAncillas(ZXDiagram& diag,
@@ -162,7 +155,7 @@ protected:
                                std::vector<Vertex>& qubits,
                                const qc::Permutation& initialLayout);
 
-  static PiExpression toPiExpr(const qc::SymbolOrNumber& param);
-  static PiExpression parseParam(const qc::Operation* op, std::size_t i);
+  static PiExpression parseParam(const qc::Operation* op, std::size_t i,
+                                 double scale = 1.0);
 };
 } // namespace ec::zx
