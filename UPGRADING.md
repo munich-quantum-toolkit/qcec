@@ -6,6 +6,15 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+## [3.12.1]
+
+### ZX equivalence checks with controlled rotations
+
+If you verified circuits containing controlled rotations with the ZX checker
+enabled, rerun those checks after upgrading. The ZX checker could discard a
+relative phase when reducing rotation angles modulo 2π and incorrectly report
+equivalence.
+
 ### ZX equivalence checks with negative controls
 
 If you verified circuits with negative controls while the ZX checker was
@@ -373,7 +382,8 @@ be conveniently installed from PyPI using the
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.12.0...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.12.1...HEAD
+[3.12.1]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.12.0...v3.12.1
 [3.12.0]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.11.0...v3.12.0
 [3.11.0]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.10.2...v3.11.0
 [3.10.2]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.10.1...v3.10.2

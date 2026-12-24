@@ -10,6 +10,10 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+## [3.12.1] - 2026-12-24
+
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#3121)._
+
 ### Changed
 
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#1164])
@@ -369,7 +373,8 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.12.0...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/qcec/compare/v3.12.1...HEAD
+[3.12.1]: https://github.com/munich-quantum-toolkit/qcec/releases/tag/v3.12.1
 [3.12.0]: https://github.com/munich-quantum-toolkit/qcec/releases/tag/v3.12.0
 [3.11.0]: https://github.com/munich-quantum-toolkit/qcec/releases/tag/v3.11.0
 [3.10.2]: https://github.com/munich-quantum-toolkit/qcec/releases/tag/v3.10.2
