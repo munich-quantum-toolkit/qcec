@@ -966,7 +966,7 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
   } else if (op->getNtargets() == 2) {
     // at this point, op must have getNtargets() == 2
     // all 1-target cases handled above
-    const auto target = static_cast<Qubit>(p.at(op->getTargets().front()));
+    const auto target1 = static_cast<Qubit>(p.at(op->getTargets().front()));
     const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
     std::vector<Qubit> controls;
     controls.reserve(op->getNcontrols());
@@ -975,7 +975,7 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     }
     switch (op->getType()) {
     case qc::OpType::SWAP:
-      addMcswap(diag, controls, target, target2, qubits);
+      addMcswap(diag, controls, target1, target2, qubits);
       break;
     case qc::OpType::RZZ:
     case qc::OpType::RXX:
@@ -983,16 +983,16 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
       // Rotate the parity in the Z basis.
       const auto basisChange = [&] {
         if (op->getType() == qc::OpType::RXX) {
-          addZSpider(diag, target, qubits, PiExpression(), EdgeType::Hadamard);
+          addZSpider(diag, target1, qubits, PiExpression(), EdgeType::Hadamard);
         }
         if (op->getType() != qc::OpType::RZZ) {
           addZSpider(diag, target2, qubits, PiExpression(), EdgeType::Hadamard);
         }
       };
       basisChange();
-      addCnot(diag, target, target2, qubits);
+      addCnot(diag, target1, target2, qubits);
       addMcrz(diag, halfPhase(), controls, target2, qubits);
-      addCnot(diag, target, target2, qubits);
+      addCnot(diag, target1, target2, qubits);
       basisChange();
       break;
     }

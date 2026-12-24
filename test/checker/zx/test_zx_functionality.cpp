@@ -291,7 +291,7 @@ TEST_F(ZXFunctionalityTest, Compound) {
 
 TEST_F(ZXFunctionalityTest, CRZ) {
   qc = qc::QuantumComputation(2);
-  qc.crz(PI / 2 + 2 * PI, 0, 1);
+  qc.crz((PI / 2) + (2 * PI), 0, 1);
 
   auto qcPrime = qc::QuantumComputation(2);
 
