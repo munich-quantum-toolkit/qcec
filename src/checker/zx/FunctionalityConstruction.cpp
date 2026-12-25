@@ -641,31 +641,21 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
       addZSpider(diag, target, qubits, PiExpression(PiRational(-1, 2)));
       break;
     case qc::OpType::U2:
-      addZSpider(diag, target, qubits,
-                 parseParam(op.get(), 1) - PiRational(1, 2));
-      addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-      addZSpider(diag, target, qubits,
-                 parseParam(op.get(), 0) + PiRational(1, 2));
+      addZSpider(diag, target, qubits, parseParam(op.get(), 1));
+      addRy(diag, PiExpression(PiRational(1, 2)), target, qubits);
+      addZSpider(diag, target, qubits, parseParam(op.get(), 0));
       break;
-    case qc::OpType::R:
-      addZSpider(diag, target, qubits,
-                 parseParam(op.get(), 1) - PiRational(1, 2));
-      addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-      addZSpider(diag, target, qubits,
-                 parseParam(op.get(), 0) + PiRational(1, 1));
-      addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-      addZSpider(diag, target, qubits,
-                 -(parseParam(op.get(), 1) - PiRational(1, 2)) +
-                     PiRational(3, 1));
+    case qc::OpType::R: {
+      const auto phi = parseParam(op.get(), 1);
+      addZSpider(diag, target, qubits, -phi);
+      addRx(diag, rotationPhase(), target, qubits);
+      addZSpider(diag, target, qubits, phi);
       break;
+    }
     case qc::OpType::U:
       addZSpider(diag, target, qubits, parseParam(op.get(), 2));
-      addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-      addZSpider(diag, target, qubits,
-                 parseParam(op.get(), 0) + PiRational(1, 1));
-      addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-      addZSpider(diag, target, qubits,
-                 parseParam(op.get(), 1) + PiRational(3, 1));
+      addYPhase(diag, rotationPhase(), target, qubits);
+      addZSpider(diag, target, qubits, parseParam(op.get(), 1));
       break;
     case qc::OpType::SWAP: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));

@@ -548,6 +548,28 @@ TEST_F(ZXFunctionalityTest, RotationGlobalPhase) {
   }
 }
 
+TEST_F(ZXFunctionalityTest, EquatorialRotation) {
+  qc = qc::QuantumComputation(1);
+  qc.r(PI / 3, PI / 4, 0);
+  auto reference = qc::QuantumComputation(1);
+  reference.rz(-PI / 4, 0);
+  reference.rx(PI / 3, 0);
+  reference.rz(PI / 4, 0);
+  checkEquivalence(qc, reference, {0});
+}
+
+TEST_F(ZXFunctionalityTest, EulerRotation) {
+  for (const auto theta : {PI / 2, PI / 3}) {
+    qc = qc::QuantumComputation(1);
+    qc.u(theta, PI / 4, PI / 8, 0);
+    auto reference = qc::QuantumComputation(1);
+    reference.p(PI / 8, 0);
+    reference.ry(theta, 0);
+    reference.p(PI / 4, 0);
+    checkEquivalence(qc, reference, {0});
+  }
+}
+
 TEST_F(ZXFunctionalityTest, RZ) {
   qc = qc::QuantumComputation(1);
   qc.rz(PI / 8, 0);
