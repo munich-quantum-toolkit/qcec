@@ -19,6 +19,7 @@
 #include "ir/operations/Expression.hpp"
 #include "ir/operations/OpType.hpp"
 #include "ir/operations/StandardOperation.hpp"
+#include "ir/operations/SymbolicOperation.hpp"
 #include "qasm3/Importer.hpp"
 
 #include <array>
@@ -522,6 +523,29 @@ TEST_F(ZXFunctionalityTest, FromSymbolic) {
 
   fullReduce(diag);
   EXPECT_TRUE(diag.isIdentity());
+}
+
+TEST_F(ZXFunctionalityTest, RotationGlobalPhase) {
+  qc = qc::QuantumComputation(1);
+  qc.rx(PI / 2, 0);
+  EXPECT_EQ(FunctionalityConstruction::buildFunctionality(&qc).getGlobalPhase(),
+            PiExpression(PiRational(-1, 4)));
+
+  const auto x = qc::Symbolic(sym::Term<double>{sym::Variable{"x"}, 1.0});
+  for (const auto gate :
+       {qc::RX, qc::RY, qc::RZ, qc::RXX, qc::RYY, qc::RZZ, qc::RZX}) {
+    SCOPED_TRACE(qc::toString(gate));
+    const auto targets =
+        qc::isSingleQubitGate(gate) ? qc::Targets{0} : qc::Targets{0, 1};
+    const auto phase = [&](const qc::Symbolic& angle) {
+      auto circuit = qc::QuantumComputation(2);
+      circuit.emplace_back<qc::SymbolicOperation>(
+          targets, gate, std::vector<qc::SymbolOrNumber>{angle});
+      return FunctionalityConstruction::buildFunctionality(&circuit)
+          .getGlobalPhase();
+    };
+    EXPECT_EQ(phase(x + 2 * PI) - phase(x), PiExpression(PiRational(1, 1)));
+  }
 }
 
 TEST_F(ZXFunctionalityTest, RZ) {

@@ -103,16 +103,18 @@ void FunctionalityConstruction::addRx(ZXDiagram& diag,
   addXSpider(diag, target, qubits, phase);
 }
 
-void FunctionalityConstruction::addRy(
-    ZXDiagram& diag, const PiExpression& phase, const Qubit target,
-    std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedPhase) {
-  if (unconvertedPhase.has_value()) {
-    diag.addGlobalPhase(
-        PiExpression(PiRational(-unconvertedPhase.value() / 2)));
-  } else {
-    diag.addGlobalPhase(-(phase / 2));
-  }
+void FunctionalityConstruction::addRy(ZXDiagram& diag,
+                                      const PiExpression& phase,
+                                      const Qubit target,
+                                      std::vector<Vertex>& qubits) {
+  diag.addGlobalPhase(-(phase / 2));
+  addYPhase(diag, phase, target, qubits);
+}
+
+void FunctionalityConstruction::addYPhase(ZXDiagram& diag,
+                                          const PiExpression& phase,
+                                          const Qubit target,
+                                          std::vector<Vertex>& qubits) {
   addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
   addZSpider(diag, target, qubits, phase + PiRational(1, 1));
   addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
@@ -194,10 +196,10 @@ void FunctionalityConstruction::addMcphase(ZXDiagram& diag,
              controls.back(), qubits);
 }
 
-void FunctionalityConstruction::addRzz(
-    ZXDiagram& diag, const PiExpression& phase, const Qubit target,
-    const Qubit target2, std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedPhase) {
+void FunctionalityConstruction::addRzz(ZXDiagram& diag,
+                                       const PiExpression& phase,
+                                       const Qubit target, const Qubit target2,
+                                       std::vector<Vertex>& qubits) {
   addZSpider(diag, target, qubits);
   addZSpider(diag, target2, qubits);
 
@@ -207,19 +209,12 @@ void FunctionalityConstruction::addRzz(
   diag.addEdge(qubits[static_cast<std::size_t>(target)], midX);
   diag.addEdge(qubits[static_cast<std::size_t>(target2)], midX);
   diag.addEdge(midX, midZ);
-
-  if (unconvertedPhase.has_value()) {
-    diag.addGlobalPhase(
-        PiExpression(PiRational(-unconvertedPhase.value() / 2)));
-  } else {
-    diag.addGlobalPhase(-(phase / 2));
-  }
 }
 
-void FunctionalityConstruction::addRxx(
-    ZXDiagram& diag, const PiExpression& phase, const Qubit target,
-    const Qubit target2, std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedPhase) {
+void FunctionalityConstruction::addRxx(ZXDiagram& diag,
+                                       const PiExpression& phase,
+                                       const Qubit target, const Qubit target2,
+                                       std::vector<Vertex>& qubits) {
   addXSpider(diag, target, qubits);
   addXSpider(diag, target2, qubits);
 
@@ -229,19 +224,12 @@ void FunctionalityConstruction::addRxx(
   diag.addEdge(qubits[static_cast<std::size_t>(target)], midZ);
   diag.addEdge(qubits[static_cast<std::size_t>(target2)], midZ);
   diag.addEdge(midZ, midX);
-
-  if (unconvertedPhase.has_value()) {
-    diag.addGlobalPhase(
-        PiExpression(PiRational(-unconvertedPhase.value() / 2)));
-  } else {
-    diag.addGlobalPhase(-(phase / 2));
-  }
 }
 
-void FunctionalityConstruction::addRzx(
-    ZXDiagram& diag, const PiExpression& phase, const Qubit target,
-    const Qubit target2, std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedPhase) {
+void FunctionalityConstruction::addRzx(ZXDiagram& diag,
+                                       const PiExpression& phase,
+                                       const Qubit target, const Qubit target2,
+                                       std::vector<Vertex>& qubits) {
   addZSpider(diag, target, qubits);
   addXSpider(diag, target2, qubits);
 
@@ -252,13 +240,6 @@ void FunctionalityConstruction::addRzx(
   diag.addEdge(qubits[static_cast<std::size_t>(target2)], midX,
                EdgeType::Hadamard);
   diag.addEdge(midX, midZ);
-
-  if (unconvertedPhase.has_value()) {
-    diag.addGlobalPhase(
-        PiExpression(PiRational(-unconvertedPhase.value() / 2)));
-  } else {
-    diag.addGlobalPhase(-(phase / 2));
-  }
 }
 
 void FunctionalityConstruction::addDcx(ZXDiagram& diag, const Qubit qubit1,
@@ -610,6 +591,12 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
   const auto halfPhase = [&] { return parseParam(op.get(), 0, 0.5); };
 
   if (!op->isControlled()) {
+    // A Pauli rotation contributes exp(-i theta/2) in addition to the
+    // spider phase. Parse both before either is rounded or reduced.
+    const auto rotationPhase = [&] {
+      diag.addGlobalPhase(-halfPhase());
+      return parseParam(op.get(), 0);
+    };
     // single qubit gates
     const auto target = static_cast<Qubit>(p.at(op->getTargets().front()));
     switch (op->getType()) {
@@ -621,15 +608,9 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     case qc::OpType::Z:
       addZSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       break;
-    case qc::OpType::RZ: {
-      const auto& phase = parseParam(op.get(), 0);
-      if (phase.isConstant()) {
-        addRz(diag, phase, target, qubits, op->getParameter().at(0));
-      } else {
-        addRz(diag, phase, target, qubits);
-      }
+    case qc::OpType::RZ:
+      addZSpider(diag, target, qubits, rotationPhase());
       break;
-    }
     case qc::OpType::P:
       addZSpider(diag, target, qubits, parseParam(op.get(), 0));
       break;
@@ -637,22 +618,16 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
       addXSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       break;
     case qc::OpType::RX:
-      addRx(diag, parseParam(op.get(), 0), target, qubits);
+      addRx(diag, rotationPhase(), target, qubits);
       break;
     case qc::OpType::Y:
       diag.addGlobalPhase(PiExpression{-PiRational(1, 2)});
       addZSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       addXSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       break;
-    case qc::OpType::RY: {
-      const auto& phase = parseParam(op.get(), 0);
-      if (phase.isConstant()) {
-        addRy(diag, phase, target, qubits, op->getParameter().at(0));
-      } else {
-        addRy(diag, phase, target, qubits);
-      }
+    case qc::OpType::RY:
+      addYPhase(diag, rotationPhase(), target, qubits);
       break;
-    }
     case qc::OpType::T:
       addZSpider(diag, target, qubits, PiExpression(PiRational(1, 4)));
       break;
@@ -710,46 +685,25 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     }
     case qc::OpType::RZZ: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
-      const auto& phase = parseParam(op.get(), 0);
-      if (phase.isConstant()) {
-        addRzz(diag, phase, target, target2, qubits, op->getParameter().at(0));
-      } else {
-        addRzz(diag, phase, target, target2, qubits);
-      }
+      addRzz(diag, rotationPhase(), target, target2, qubits);
       break;
     }
     case qc::OpType::RXX: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
-      const auto& phase = parseParam(op.get(), 0);
-      if (phase.isConstant()) {
-        addRxx(diag, phase, target, target2, qubits, op->getParameter().at(0));
-      } else {
-        addRxx(diag, phase, target, target2, qubits);
-      }
+      addRxx(diag, rotationPhase(), target, target2, qubits);
       break;
     }
     case qc::OpType::RZX: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
-      const auto& phase = parseParam(op.get(), 0);
-      if (phase.isConstant()) {
-        addRzx(diag, phase, target, target2, qubits, op->getParameter().at(0));
-      } else {
-        addRzx(diag, phase, target, target2, qubits);
-      }
+      addRzx(diag, rotationPhase(), target, target2, qubits);
       break;
     }
     case qc::OpType::RYY: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
-      const auto param = parseParam(op.get(), 0);
-
       addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
       addXSpider(diag, target2, qubits, PiExpression(PiRational(1, 2)));
 
-      if (param.isConstant()) {
-        addRzz(diag, param, target, target2, qubits, op->getParameter().at(0));
-      } else {
-        addRzz(diag, param, target, target2, qubits);
-      }
+      addRzz(diag, rotationPhase(), target, target2, qubits);
 
       addXSpider(diag, target2, qubits, PiExpression(-PiRational(1, 2)));
       addXSpider(diag, target, qubits, PiExpression(-PiRational(1, 2)));

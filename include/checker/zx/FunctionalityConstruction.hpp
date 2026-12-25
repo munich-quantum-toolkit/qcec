@@ -80,10 +80,10 @@ protected:
         const std::optional<double>& unconvertedPhase = std::nullopt);
   static void addRx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
                     std::vector<Vertex>& qubits);
-  static void
-  addRy(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-        std::vector<Vertex>& qubits,
-        const std::optional<double>& unconvertedPhase = std::nullopt);
+  static void addYPhase(ZXDiagram& diag, const PiExpression& phase,
+                        Qubit target, std::vector<Vertex>& qubits);
+  static void addRy(ZXDiagram& diag, const PiExpression& phase, Qubit target,
+                    std::vector<Vertex>& qubits);
   static void addCnot(ZXDiagram& diag, Qubit ctrl, Qubit target,
                       std::vector<Vertex>& qubits,
                       EdgeType type = EdgeType::Simple);
@@ -97,18 +97,12 @@ protected:
   static void addMcswap(ZXDiagram& diag, const std::vector<Qubit>& controls,
                         Qubit target1, Qubit target2,
                         std::vector<Vertex>& qubits);
-  static void
-  addRzz(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-         Qubit target2, std::vector<Vertex>& qubits,
-         const std::optional<double>& unconvertedPhase = std::nullopt);
-  static void
-  addRxx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-         Qubit target2, std::vector<Vertex>& qubits,
-         const std::optional<double>& unconvertedPhase = std::nullopt);
-  static void
-  addRzx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-         Qubit target2, std::vector<Vertex>& qubits,
-         const std::optional<double>& unconvertedPhase = std::nullopt);
+  static void addRzz(ZXDiagram& diag, const PiExpression& phase, Qubit target,
+                     Qubit target2, std::vector<Vertex>& qubits);
+  static void addRxx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
+                     Qubit target2, std::vector<Vertex>& qubits);
+  static void addRzx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
+                     Qubit target2, std::vector<Vertex>& qubits);
   static void addDcx(ZXDiagram& diag, Qubit qubit1, Qubit qubit2,
                      std::vector<Vertex>& qubits);
   static void addRccx(ZXDiagram& diag, Qubit qubit0, Qubit qubit1, Qubit qubit2,
