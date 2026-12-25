@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Correct the R axis and rotation phases in the ZX checker
+  ([#1198]) ([**@burgholzer**])
 - 🐛 Preserve the angle of XXplusYY and XXminusYY gates in the ZX checker
   ([#1197]) ([**@Arnav123-s**])
 
@@ -400,6 +402,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1198]: https://github.com/munich-quantum-toolkit/qcec/pull/1198
 [#1197]: https://github.com/munich-quantum-toolkit/qcec/pull/1197
 [#1191]: https://github.com/munich-quantum-toolkit/qcec/pull/1191
 [#1176]: https://github.com/munich-quantum-toolkit/qcec/pull/1176

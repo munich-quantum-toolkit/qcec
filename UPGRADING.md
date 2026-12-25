@@ -6,6 +6,15 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### ZX equivalence checks with rotation gates
+
+Rerun checks involving R gates if the ZX checker was enabled. It could reflect
+the rotation axis and report different circuits as equivalent.
+
+If you rely on exact global phase, also rerun ZX checks involving RX, RY, RZ,
+RXX, RYY, RZZ, RZX, U, or U2. The checker could misclassify whether equivalent
+circuits differ by a global phase.
+
 ### ZX equivalence checks with XXplusYY and XXminusYY gates
 
 If you verified circuits containing XXplusYY or XXminusYY gates with the ZX
