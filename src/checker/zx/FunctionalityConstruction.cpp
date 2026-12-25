@@ -338,9 +338,8 @@ void FunctionalityConstruction::addMcrccx(
 
 void FunctionalityConstruction::addXXplusYY(
     ZXDiagram& diag, const PiExpression& halfTheta, const PiExpression& beta,
-    const Qubit qubit0, const Qubit qubit1, std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedBeta) {
-  addRz(diag, beta, qubit1, qubits, unconvertedBeta);
+    const Qubit qubit0, const Qubit qubit1, std::vector<Vertex>& qubits) {
+  addZSpider(diag, qubit1, qubits, beta);
   addRz(diag, PiExpression(PiRational(1, 2)), qubit1, qubits);
   addRz(diag, PiExpression(PiRational(-1, 2)), qubit0, qubits);
   addRx(diag, PiExpression(PiRational(1, 2)), qubit0, qubits);
@@ -352,24 +351,15 @@ void FunctionalityConstruction::addXXplusYY(
   addRz(diag, PiExpression(PiRational(-1, 2)), qubit0, qubits);
   addRx(diag, PiExpression(PiRational(-1, 2)), qubit0, qubits);
   addRz(diag, PiExpression(PiRational(1, 2)), qubit0, qubits);
-  if (unconvertedBeta.has_value()) {
-    addRz(diag, -beta, qubit1, qubits, -unconvertedBeta.value());
-  } else {
-    addRz(diag, -beta, qubit1, qubits);
-  }
+  addZSpider(diag, qubit1, qubits, -beta);
 
   addRz(diag, PiExpression(-PiRational(1, 2)), qubit1, qubits);
 }
 
 void FunctionalityConstruction::addXXminusYY(
     ZXDiagram& diag, const PiExpression& halfTheta, const PiExpression& beta,
-    const Qubit qubit0, const Qubit qubit1, std::vector<Vertex>& qubits,
-    const std::optional<double>& unconvertedBeta) {
-  if (unconvertedBeta.has_value()) {
-    addRz(diag, -beta, qubit1, qubits, -unconvertedBeta.value());
-  } else {
-    addRz(diag, -beta, qubit1, qubits);
-  }
+    const Qubit qubit0, const Qubit qubit1, std::vector<Vertex>& qubits) {
+  addZSpider(diag, qubit1, qubits, -beta);
   addRz(diag, PiExpression(PiRational(1, 2)), qubit1, qubits);
   addRz(diag, PiExpression(PiRational(-1, 2)), qubit0, qubits);
   addRx(diag, PiExpression(PiRational(1, 2)), qubit0, qubits);
@@ -381,7 +371,7 @@ void FunctionalityConstruction::addXXminusYY(
   addRz(diag, PiExpression(PiRational(-1, 2)), qubit0, qubits);
   addRx(diag, PiExpression(PiRational(-1, 2)), qubit0, qubits);
   addRz(diag, PiExpression(PiRational(1, 2)), qubit0, qubits);
-  addRz(diag, beta, qubit1, qubits, unconvertedBeta);
+  addZSpider(diag, qubit1, qubits, beta);
   addRz(diag, PiExpression(-PiRational(1, 2)), qubit1, qubits);
 }
 
@@ -616,7 +606,7 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     return it + 1;
   }
 
-  // Halve controlled rotations before PiRational reduces the angle modulo 2π.
+  // Halve rotations before PiRational reduces the angle modulo 2π.
   const auto halfPhase = [&] { return parseParam(op.get(), 0, 0.5); };
 
   if (!op->isControlled()) {
@@ -779,26 +769,14 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     }
     case qc::OpType::XXplusYY: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
-      const auto halfTheta = parseParam(op.get(), 0, 0.5);
-      if (halfTheta.isConstant()) {
-        addXXplusYY(diag, halfTheta, parseParam(op.get(), 1), target, target2,
-                    qubits, op->getParameter().at(0));
-      } else {
-        addXXplusYY(diag, halfTheta, parseParam(op.get(), 1), target, target2,
-                    qubits);
-      }
+      addXXplusYY(diag, halfPhase(), parseParam(op.get(), 1), target, target2,
+                  qubits);
       break;
     }
     case qc::OpType::XXminusYY: {
       const auto target2 = static_cast<Qubit>(p.at(op->getTargets()[1]));
-      const auto halfTheta = parseParam(op.get(), 0, 0.5);
-      if (halfTheta.isConstant()) {
-        addXXminusYY(diag, halfTheta, parseParam(op.get(), 1), target, target2,
-                     qubits, op->getParameter().at(0));
-      } else {
-        addXXminusYY(diag, halfTheta, parseParam(op.get(), 1), target, target2,
-                     qubits);
-      }
+      addXXminusYY(diag, halfPhase(), parseParam(op.get(), 1), target, target2,
+                   qubits);
       break;
     }
     case qc::OpType::H:
