@@ -73,6 +73,10 @@ public:
     return iterator;
   }
 
+  [[nodiscard]] bool hasSamePermutation(const TaskManager& other) const {
+    return permutation == other.permutation;
+  }
+
   void advanceIterator() { ++iterator; }
 
   void applyGate(DDType& to) {

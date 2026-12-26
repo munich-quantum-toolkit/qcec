@@ -159,7 +159,7 @@ EquivalenceCriterion DDAlternatingChecker::checkEquivalence() {
   const auto& op1 = *taskManager1();
   const auto& op2 = *taskManager2();
 
-  return op1.equals(op2);
+  return op1.equals(op2) && taskManager1.hasSamePermutation(taskManager2);
 }
 
 bool DDAlternatingChecker::canHandle(const qc::QuantumComputation& qc1,
