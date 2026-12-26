@@ -226,9 +226,12 @@ def check_parameterized(
             return res
 
     res = check_instantiated_random(circ1, circ2, parameters, configuration)
-    timeout = __adjust_timeout(timeout, runtime)
+    timeout = __adjust_timeout(timeout, res)
     if timeout < 0:
         res.equivalence = EquivalenceCriterion.no_information
+    elif res.considered_equivalent():
+        # A matching sample cannot prove equality for every parameter value.
+        res.equivalence = EquivalenceCriterion.probably_equivalent
 
     __update_stats(res)
     __write_stats(n_checks + 2, res)

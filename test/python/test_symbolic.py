@@ -226,6 +226,22 @@ def test_verify_compilation_on_optimization_levels_config(
     }
 
 
+def test_matching_instantiations_are_not_a_proof() -> None:
+    """Matching samples of controlled rotations can miss a counterexample."""
+    lhs = QuantumCircuit(2)
+    rhs = QuantumCircuit(2)
+    lhs.cry(1e-9 * alpha, 0, 1)
+    rhs.cry(2e-9 * alpha, 0, 1)
+    result = verify(lhs, rhs, parallel=False)
+    assert result.equivalence == EquivalenceCriterion.probably_equivalent
+    assert result.performed_instantiations > 0
+    witness = {alpha: 1e9}
+    assert (
+        verify(lhs.assign_parameters(witness), rhs.assign_parameters(witness)).equivalence
+        == EquivalenceCriterion.not_equivalent
+    )
+
+
 def test_performed_instantiations(rz_commute_lhs: QuantumCircuit, rz_commute_rhs_incorrect: QuantumCircuit) -> None:
     """Test the number of performed instantiations."""
     result = verify(rz_commute_lhs, rz_commute_rhs_incorrect, additional_instantiations=10)

@@ -31,17 +31,11 @@ computing.
 
 ## Equivalence Checking of Parameterized Quantum Circuits
 
-Having unbound parameters in a quantum circuits brings new challenges to the
-task of quantum circuit verification as many data structures have difficulty
-supporting symbolic computations directly. However, _ZX-diagrams_ are an
-exceptions to this as most rewrite rules used for equivalence checking with the
-_ZX-calculus_ only involve summation of parameters. The ZX-calculus equivalence
-checker in QCEC cannot be used to prove non-equivalence of quantum circuits. To
-still show non-equivalence of parameterized quantum circuits QCEC uses a scheme
-of repeatedly instantiating a circuits parameters in such a way as to make the
-check as simple as possible while still guaranteeing that either equivalence or
-non-equivalence can be proven. The resulting _equivalence checking flow_ looks
-as follows
+MQT QCEC first tries to prove equivalence for all parameter values with the
+ZX-calculus. If that check is inconclusive, MQT QCEC checks concrete parameter
+assignments. One counterexample disproves equivalence. Matching samples yield
+`probably_equivalent` because other assignments may still distinguish the
+circuits.
 
 ```{image} images/parameterized_flow.svg
 :width: 90%
