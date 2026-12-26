@@ -574,6 +574,23 @@ TEST_F(ZXFunctionalityTest, XXplusYY) {
   qcPrime.rz(-beta, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1});
+
+  // Shifting theta by 2 * pi is not the identity: it applies Z to both qubits.
+  auto shifted = qc::QuantumComputation(2);
+  shifted.xx_plus_yy(theta + (2 * PI), beta, 0, 1);
+  qcPrime.z(0);
+  qcPrime.z(1);
+  checkEquivalence(shifted, qcPrime, {0, 1});
+
+  // The same holds for the constant term of a symbolic angle.
+  const auto x = qc::Symbolic(sym::Term<double>{sym::Variable{"x"}, 1.0});
+  auto symbolic = qc::QuantumComputation(2);
+  symbolic.xx_plus_yy(x + theta + (2 * PI), beta, 0, 1);
+  auto symbolicPrime = qc::QuantumComputation(2);
+  symbolicPrime.xx_plus_yy(x + theta, beta, 0, 1);
+  symbolicPrime.z(0);
+  symbolicPrime.z(1);
+  checkEquivalence(symbolic, symbolicPrime, {0, 1});
 }
 
 TEST_F(ZXFunctionalityTest, XXminusYY) {
@@ -600,6 +617,24 @@ TEST_F(ZXFunctionalityTest, XXminusYY) {
   qcPrime.rz(beta, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1});
+
+  // Shifting theta by 2 * pi is not the identity: it applies RZ(pi)
+  // to both qubits.
+  auto shifted = qc::QuantumComputation(2);
+  shifted.xx_minus_yy(theta + (2 * PI), beta, 0, 1);
+  qcPrime.rz(PI, 0);
+  qcPrime.rz(PI, 1);
+  checkEquivalence(shifted, qcPrime, {0, 1});
+
+  // The same holds for the constant term of a symbolic angle.
+  const auto x = qc::Symbolic(sym::Term<double>{sym::Variable{"x"}, 1.0});
+  auto symbolic = qc::QuantumComputation(2);
+  symbolic.xx_minus_yy(x + theta + (2 * PI), beta, 0, 1);
+  auto symbolicPrime = qc::QuantumComputation(2);
+  symbolicPrime.xx_minus_yy(x + theta, beta, 0, 1);
+  symbolicPrime.rz(PI, 0);
+  symbolicPrime.rz(PI, 1);
+  checkEquivalence(symbolic, symbolicPrime, {0, 1});
 }
 
 TEST_F(ZXFunctionalityTest, SWAP) {

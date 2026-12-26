@@ -6,6 +6,12 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### ZX equivalence checks with XXplusYY and XXminusYY gates
+
+If you verified circuits containing XXplusYY or XXminusYY gates with the ZX
+checker enabled, rerun those checks after upgrading. The ZX checker could treat
+gates whose angles differ by 2π as identical and incorrectly report equivalence.
+
 ## [3.12.1]
 
 ### ZX equivalence checks with controlled rotations

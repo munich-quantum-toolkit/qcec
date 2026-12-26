@@ -118,16 +118,12 @@ protected:
   static void addMcrccx(ZXDiagram& diag, const std::vector<Qubit>& controls,
                         Qubit qubit0, Qubit qubit1, Qubit qubit2,
                         std::vector<Vertex>& qubits);
-  static void
-  addXXplusYY(ZXDiagram& diag, const PiExpression& theta,
-              const PiExpression& beta, Qubit qubit0, Qubit qubit1,
-              std::vector<Vertex>& qubits,
-              const std::optional<double>& unconvertedBeta = std::nullopt);
-  static void
-  addXXminusYY(ZXDiagram& diag, const PiExpression& theta,
-               const PiExpression& beta, Qubit qubit0, Qubit qubit1,
-               std::vector<Vertex>& qubits,
-               const std::optional<double>& unconvertedBeta = std::nullopt);
+  static void addXXplusYY(ZXDiagram& diag, const PiExpression& halfTheta,
+                          const PiExpression& beta, Qubit qubit0, Qubit qubit1,
+                          std::vector<Vertex>& qubits);
+  static void addXXminusYY(ZXDiagram& diag, const PiExpression& halfTheta,
+                           const PiExpression& beta, Qubit qubit0, Qubit qubit1,
+                           std::vector<Vertex>& qubits);
   static void addCcx(ZXDiagram& diag, Qubit ctrl0, Qubit ctrl1, Qubit target,
                      std::vector<Vertex>& qubits);
   static void addCcz(ZXDiagram& diag, Qubit ctrl0, Qubit ctrl1, Qubit target,
