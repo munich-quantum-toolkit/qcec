@@ -158,9 +158,13 @@ def test_hard_timeout_method() -> None:
 
 
 def test_zx_ancilla() -> None:
-    """Check that explicit ZX compares non-garbage ancillary outputs."""
-    circuit = QuantumCircuit(1)
+    """Compare active ancillary outputs after stripping idle wires."""
+    original = QuantumCircuit(1)
+    original.h(0)
+    circuit = original.copy()
     circuit.add_register(AncillaRegister(1))
+    assert verify(original, circuit, method="zx").equivalence == EquivalenceCriterion.equivalent
+
     circuit.h(1)
     assert verify(circuit, circuit, method="zx").considered_equivalent()
     other = circuit.copy()

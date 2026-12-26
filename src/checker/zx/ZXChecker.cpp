@@ -157,9 +157,14 @@ qc::Permutation invertPermutations(const qc::QuantumComputation& qc) {
 
 bool ZXEquivalenceChecker::canHandle(const qc::QuantumComputation& qc1,
                                      const qc::QuantumComputation& qc2) {
-  if (qc1.getNqubits() != qc2.getNqubits() ||
-      qc1.getAncillary() != qc2.getAncillary()) {
+  if (qc1.getNqubits() != qc2.getNqubits()) {
     return false;
+  }
+  // Removing idle wires can leave unused entries in the ancillary flags.
+  for (qc::Qubit q = 0; q < qc1.getNqubits(); ++q) {
+    if (qc1.logicalQubitIsAncillary(q) != qc2.logicalQubitIsAncillary(q)) {
+      return false;
+    }
   }
   return ::ec::zx::FunctionalityConstruction::transformableToZX(&qc1) &&
          ::ec::zx::FunctionalityConstruction::transformableToZX(&qc2);
