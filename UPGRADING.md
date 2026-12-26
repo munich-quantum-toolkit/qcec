@@ -14,6 +14,14 @@ keep the previous schedule, pass
 `config.application.alternatingScheme = ec::ApplicationSchemeType::Proportional`
 in C++. Explicit scheme selections still take precedence.
 
+### Permutation elision
+
+MQT QCEC now always applies the input layout and removes unconditional SWAPs
+during preprocessing. Remove `elide_permutations` from Python calls and saved
+configurations. In C++, remove assignments to
+`config.optimizations.elidePermutations`. To inspect explicit SWAPs, use the
+original circuit before passing it to the equivalence checking manager.
+
 ### ZX equivalence checks with rotation gates
 
 Rerun checks involving R gates if the ZX checker was enabled. It could reflect

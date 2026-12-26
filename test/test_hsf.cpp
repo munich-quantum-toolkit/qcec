@@ -312,11 +312,9 @@ TEST(HybridSchrodingerFeynmanTest, RejectsIncompletePermutations) {
   qc1.x(1);
   qc2.x(1);
   qc1.outputPermutation.erase(1);
-  auto config = hsfConfiguration();
-  config.optimizations.elidePermutations = false;
 
   EXPECT_FALSE(ec::DDHybridSchrodingerFeynmanChecker::canHandle(qc1, qc2));
-  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
+  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, hsfConfiguration());
   EXPECT_THROW(manager.run(), std::invalid_argument);
 }
 
@@ -340,10 +338,7 @@ TEST(HybridSchrodingerFeynmanTest, HandlesResidualOutputPermutation) {
   qc2.x(1);
   qc2.outputPermutation = qc::Permutation{{0, 1}, {1, 0}};
 
-  auto config = hsfConfiguration();
-  config.optimizations.elidePermutations = false;
-
-  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
+  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, hsfConfiguration());
   manager.run();
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
 }
@@ -357,10 +352,7 @@ TEST(HybridSchrodingerFeynmanTest, HandlesResidualInitialLayout) {
   qc2.x(1);
   qc2.initialLayout = qc::Permutation{{0, 1}, {1, 0}};
 
-  auto config = hsfConfiguration();
-  config.optimizations.elidePermutations = false;
-
-  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
+  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, hsfConfiguration());
   manager.run();
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
 }
@@ -434,9 +426,8 @@ TEST(HybridSchrodingerFeynmanTest, NormalizesSparseLayoutsOnEmptyCircuits) {
   permuted.initialLayout = layout;
   permuted.outputPermutation = qc::Permutation{{2, 1}, {4, 2}, {7, 0}};
 
-  auto config = hsfConfiguration();
-  config.optimizations.elidePermutations = false;
-  auto manager = ec::EquivalenceCheckingManager(identity, permuted, config);
+  auto manager =
+      ec::EquivalenceCheckingManager(identity, permuted, hsfConfiguration());
 
   EXPECT_NO_THROW(manager.run());
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);

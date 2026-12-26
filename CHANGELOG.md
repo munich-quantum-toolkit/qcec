@@ -15,6 +15,11 @@ releases may include breaking changes.
 - ✨ Use the frontier scheme by default in the alternating checker ([#1209])
   ([**@burgholzer**])
 
+### Removed
+
+- 🔥 Remove the option to disable permutation elision and process SWAPs in one
+  pass ([#1210]) ([**@burgholzer**])
+
 ### Fixed
 
 - 🐛 Respect tracked swaps when cancelling gates in the alternating checker
@@ -418,6 +423,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1210]: https://github.com/munich-quantum-toolkit/qcec/pull/1210
 [#1209]: https://github.com/munich-quantum-toolkit/qcec/pull/1209
 [#1208]: https://github.com/munich-quantum-toolkit/qcec/pull/1208
 [#1206]: https://github.com/munich-quantum-toolkit/qcec/pull/1206

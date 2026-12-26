@@ -208,14 +208,7 @@ Defaults to :code:`True`.)pb")
           R"pb(Backpropagate the output permutation to the input permutation.
 
 Defaults to :code:`False` since this might mess up the initially given input permutation.
-Can be helpful for dynamic quantum circuits that have been transformed to a static circuit by enabling the :attr:`~.Configuration.Optimizations.transform_dynamic_circuit` optimization.)pb")
-
-      .def_rw(
-          "elide_permutations",
-          &Configuration::Optimizations::elidePermutations,
-          R"pb(Elide permutations from the circuit by permuting the qubits in the circuit and eliminating SWAP gates from the circuits.
-
-Defaults to :code:`True` as this typically boosts performance.)pb");
+Can be helpful for dynamic quantum circuits that have been transformed to a static circuit by enabling the :attr:`~.Configuration.Optimizations.transform_dynamic_circuit` optimization.)pb");
 
   // application options
   application.def(nb::init<>())

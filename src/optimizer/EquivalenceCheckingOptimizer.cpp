@@ -1031,58 +1031,57 @@ void backpropagateOutputPermutation(QuantumComputation& qc) {
 namespace {
 template <class Container>
 void elidePermutationsImpl(Container& container, Permutation& permutation) {
-  for (auto it = container.begin(); it != container.end();) {
-    auto& op = *it;
-    if (auto* compOp = dynamic_cast<CompoundOperation*>(op.get())) {
-      elidePermutationsImpl(*compOp, permutation);
-      if (compOp->empty()) {
-        it = container.erase(it);
-        continue;
-      }
-      if (compOp->isConvertibleToSingleOperation()) {
-        *it = compOp->collapseToSingleOperation();
+  for (auto& op : container) {
+    if (auto* compound = dynamic_cast<CompoundOperation*>(op.get())) {
+      elidePermutationsImpl(*compound, permutation);
+      if (compound->empty()) {
+        op.reset();
+      } else if (compound->isConvertibleToSingleOperation()) {
+        op = compound->collapseToSingleOperation();
       } else {
-        // also update the tracked controls in the compound operation
-        compOp->getControls() = permutation.apply(compOp->getControls());
+        compound->getControls() = permutation.apply(compound->getControls());
       }
-      ++it;
-      continue;
-    }
-
-    if (op->getType() == SWAP && !op->isControlled()) {
+    } else if (op->getType() == SWAP && !op->isControlled()) {
       const auto& targets = op->getTargets();
       assert(targets.size() == 2U);
-      assert(permutation.find(targets[0]) != permutation.end());
-      assert(permutation.find(targets[1]) != permutation.end());
-      auto& target0 = permutation[targets[0]];
-      auto& target1 = permutation[targets[1]];
-      std::swap(target0, target1);
-      it = container.erase(it);
-      continue;
+      std::swap(permutation.at(targets[0]), permutation.at(targets[1]));
+      op.reset();
+    } else {
+      op->apply(permutation);
     }
-
-    op->apply(permutation);
-    ++it;
   }
+  // Compact once to avoid shifting the remaining gates after every SWAP.
+  const auto removed = std::ranges::remove_if(
+      container, [](const auto& op) { return op == nullptr; });
+  container.erase(removed.begin(), removed.end());
 }
 } // namespace
 
 void elidePermutations(QuantumComputation& qc) {
+  const auto identity =
+      std::ranges::all_of(qc.initialLayout, [](const auto& entry) {
+        return entry.first == entry.second;
+      });
+  if (identity && std::ranges::none_of(qc, [](const auto& op) {
+        return op->isCompoundOperation() ||
+               (op->getType() == SWAP && !op->isControlled());
+      })) {
+    return;
+  }
+
   auto permutation = qc.initialLayout;
   elidePermutationsImpl(qc, permutation);
-
-  // adjust the initial layout
-  Permutation initialLayout{};
-  for (auto& [physical, logical] : qc.initialLayout) {
-    initialLayout[logical] = logical;
+  if (!identity) {
+    qc.initialLayout.clear();
+    for (const auto& [physical, logical] : permutation) {
+      qc.initialLayout.emplace(logical, logical);
+    }
   }
-  qc.initialLayout = initialLayout;
 
   // adjust the output permutation
   Permutation outputPermutation{};
-  for (auto& [physical, logical] : qc.outputPermutation) {
-    assert(permutation.find(physical) != permutation.end());
-    outputPermutation[permutation[physical]] = logical;
+  for (const auto& [physical, logical] : qc.outputPermutation) {
+    outputPermutation.emplace(permutation.at(physical), logical);
   }
   qc.outputPermutation = std::move(outputPermutation);
 }
