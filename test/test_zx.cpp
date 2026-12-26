@@ -244,6 +244,24 @@ TEST_F(ZXTest, ZXConfiguredForInvalidCircuitSequential) {
             ec::EquivalenceCriterion::NoInformation);
 }
 
+TEST_F(ZXTest, ReflectedYAxis) {
+  // At phi = pi/2 both descriptions rotate about the same Y axis.
+  for (const auto theta : {qc::PI_2, qc::PI / 4, 4.784860281548875}) {
+    SCOPED_TRACE(theta);
+    qcOriginal = qc::QuantumComputation(1);
+    qcOriginal.r(theta, qc::PI_2, 0);
+    qcAlternative = qc::QuantumComputation(1);
+    qcAlternative.rz(qc::PI_2, 0);
+    qcAlternative.rx(-theta, 0);
+    qcAlternative.rz(-qc::PI_2, 0);
+    ecm = std::make_unique<ec::EquivalenceCheckingManager>(
+        qcOriginal, qcAlternative, config);
+    ecm->run();
+    EXPECT_EQ(ecm->getResults().equivalence,
+              ec::EquivalenceCriterion::Equivalent);
+  }
+}
+
 TEST_F(ZXTest, GlobalPhase) {
   auto qc = qc::QuantumComputation(1);
   qc.rz(::ec::zx::PI / 8, 0);

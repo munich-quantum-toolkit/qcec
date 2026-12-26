@@ -310,6 +310,7 @@ bool checkAndFuseGadget(ZXDiagram& diag, const Vertex v) {
     return false;
   }
 
+  // A π hub complements parity p, so θ(1 − p) contributes θ globally.
   if (diag.degree(id0) == 2) {
     const auto& [v0, v0Etype] = diag.incidentEdges(id0)[0].to == v
                                     ? diag.incidentEdges(id0)[1]
@@ -321,6 +322,7 @@ bool checkAndFuseGadget(ZXDiagram& diag, const Vertex v) {
     if (diag.phase(id0).isZero()) {
       diag.addPhase(v0, diag.phase(v));
     } else {
+      diag.addGlobalPhase(diag.phase(v));
       diag.addPhase(v0, -diag.phase(v));
     }
     diag.removeVertex(v);
@@ -392,12 +394,14 @@ bool checkAndFuseGadget(ZXDiagram& diag, const Vertex v) {
   }
 
   if (!diag.phase(id0).isZero()) {
+    diag.addGlobalPhase(diag.phase(v));
     diag.setPhase(v, -diag.phase(v));
     diag.setPhase(id0, PiExpression(PiRational(0, 1)));
   }
   if (diag.phase(id1.value()).isZero()) {
     diag.addPhase(v, diag.phase(phaseSpider.value()));
   } else {
+    diag.addGlobalPhase(diag.phase(phaseSpider.value()));
     diag.addPhase(v, -diag.phase(phaseSpider.value()));
   }
   diag.removeVertex(phaseSpider.value());

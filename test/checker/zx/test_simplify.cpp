@@ -389,6 +389,16 @@ TEST_F(SimplifyTest, gadgetSimp) {
   diag.addEdge(4, 5, EdgeType::Hadamard);
   diag.addEdge(6, 7, EdgeType::Hadamard);
 
+  // Complementing both parities contributes the sum of the leaf angles.
+  auto complemented = diag;
+  const auto angle = PiExpression(PiRational(1, 4));
+  complemented.setPhase(4, PiExpression(PiRational(1, 1)));
+  complemented.setPhase(6, PiExpression(PiRational(1, 1)));
+  complemented.setPhase(5, angle);
+  complemented.setPhase(7, angle);
+  gadgetSimp(complemented);
+  EXPECT_EQ(complemented.getGlobalPhase(), angle + angle);
+
   gadgetSimp(diag);
 
   EXPECT_TRUE(diag.connected(0, 2));

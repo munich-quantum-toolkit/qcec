@@ -6,11 +6,22 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### ZX equivalence checks with rotation gates
+
+Rerun checks involving R gates if the ZX checker was enabled. It could reflect
+the rotation axis and report different circuits as equivalent.
+
+If you rely on exact global phase, rerun ZX checks even for circuits without R
+gates. MQT QCEC could lose a global phase when it combined diagrams or
+simplified phase gadgets. It could also round a rotation angle and its half
+independently and report a phase difference between identical operations.
+
 ### ZX equivalence checks with XXplusYY and XXminusYY gates
 
 If you verified circuits containing XXplusYY or XXminusYY gates with the ZX
 checker enabled, rerun those checks after upgrading. The ZX checker could treat
-gates whose angles differ by 2π as identical and incorrectly report equivalence.
+gates whose angles differ by 2π as identical. It could also reverse the sign of
+a rotation and report different circuits as equivalent.
 
 ## [3.12.1]
 

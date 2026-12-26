@@ -19,6 +19,7 @@
 #include "ir/operations/Expression.hpp"
 #include "ir/operations/OpType.hpp"
 #include "ir/operations/StandardOperation.hpp"
+#include "ir/operations/SymbolicOperation.hpp"
 #include "qasm3/Importer.hpp"
 
 #include <array>
@@ -524,6 +525,51 @@ TEST_F(ZXFunctionalityTest, FromSymbolic) {
   EXPECT_TRUE(diag.isIdentity());
 }
 
+TEST_F(ZXFunctionalityTest, RotationGlobalPhase) {
+  qc = qc::QuantumComputation(1);
+  qc.rx(PI / 2, 0);
+  EXPECT_EQ(FunctionalityConstruction::buildFunctionality(&qc).getGlobalPhase(),
+            PiExpression(PiRational(-1, 4)));
+
+  const auto x = qc::Symbolic(sym::Term<double>{sym::Variable{"x"}, 1.0});
+  for (const auto gate :
+       {qc::RX, qc::RY, qc::RZ, qc::RXX, qc::RYY, qc::RZZ, qc::RZX}) {
+    SCOPED_TRACE(qc::toString(gate));
+    const auto targets =
+        qc::isSingleQubitGate(gate) ? qc::Targets{0} : qc::Targets{0, 1};
+    const auto phase = [&](const qc::Symbolic& angle) {
+      auto circuit = qc::QuantumComputation(2);
+      circuit.emplace_back<qc::SymbolicOperation>(
+          targets, gate, std::vector<qc::SymbolOrNumber>{angle});
+      return FunctionalityConstruction::buildFunctionality(&circuit)
+          .getGlobalPhase();
+    };
+    EXPECT_EQ(phase(x + 2 * PI) - phase(x), PiExpression(PiRational(1, 1)));
+  }
+}
+
+TEST_F(ZXFunctionalityTest, EquatorialRotation) {
+  qc = qc::QuantumComputation(1);
+  qc.r(PI / 3, PI / 4, 0);
+  auto reference = qc::QuantumComputation(1);
+  reference.rz(-PI / 4, 0);
+  reference.rx(PI / 3, 0);
+  reference.rz(PI / 4, 0);
+  checkEquivalence(qc, reference, {0});
+}
+
+TEST_F(ZXFunctionalityTest, EulerRotation) {
+  for (const auto theta : {PI / 2, PI / 3}) {
+    qc = qc::QuantumComputation(1);
+    qc.u(theta, PI / 4, PI / 8, 0);
+    auto reference = qc::QuantumComputation(1);
+    reference.p(PI / 8, 0);
+    reference.ry(theta, 0);
+    reference.p(PI / 4, 0);
+    checkEquivalence(qc, reference, {0});
+  }
+}
+
 TEST_F(ZXFunctionalityTest, RZ) {
   qc = qc::QuantumComputation(1);
   qc.rz(PI / 8, 0);
@@ -552,26 +598,26 @@ TEST_F(ZXFunctionalityTest, ISWAP) {
 
 TEST_F(ZXFunctionalityTest, XXplusYY) {
   constexpr auto theta = PI / 4.;
-  constexpr auto beta = PI / 2.;
+  constexpr auto beta = PI / 4.;
 
   qc = qc::QuantumComputation(2);
   qc.xx_plus_yy(theta, beta, 0, 1);
 
   auto qcPrime = qc::QuantumComputation(2);
-  qcPrime.rz(beta, 1);
+  qcPrime.rz(-beta, 1);
   qcPrime.rz(-qc::PI_2, 0);
   qcPrime.sx(0);
   qcPrime.rz(qc::PI_2, 0);
   qcPrime.s(1);
   qcPrime.cx(0, 1);
-  qcPrime.ry(theta / 2, 0);
-  qcPrime.ry(theta / 2, 1);
+  qcPrime.ry(-theta / 2, 0);
+  qcPrime.ry(-theta / 2, 1);
   qcPrime.cx(0, 1);
   qcPrime.rz(-qc::PI_2, 0);
   qcPrime.sdg(1);
   qcPrime.sxdg(0);
   qcPrime.rz(qc::PI_2, 0);
-  qcPrime.rz(-beta, 1);
+  qcPrime.rz(beta, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1});
 
@@ -595,7 +641,7 @@ TEST_F(ZXFunctionalityTest, XXplusYY) {
 
 TEST_F(ZXFunctionalityTest, XXminusYY) {
   constexpr auto theta = PI / 4.;
-  constexpr auto beta = -PI / 2.;
+  constexpr auto beta = -PI / 4.;
 
   qc = qc::QuantumComputation(2);
   qc.xx_minus_yy(theta, beta, 0, 1);
@@ -607,8 +653,8 @@ TEST_F(ZXFunctionalityTest, XXminusYY) {
   qcPrime.rz(qc::PI_2, 0);
   qcPrime.s(1);
   qcPrime.cx(0, 1);
-  qcPrime.ry(-theta / 2, 0);
-  qcPrime.ry(theta / 2, 1);
+  qcPrime.ry(theta / 2, 0);
+  qcPrime.ry(-theta / 2, 1);
   qcPrime.cx(0, 1);
   qcPrime.sdg(1);
   qcPrime.rz(-qc::PI_2, 0);
