@@ -430,6 +430,28 @@ TEST_F(PartialEquivalenceTest, PreservesInputCoherence) {
   }
 }
 
+TEST_F(PartialEquivalenceTest, AncillaryInputCoherence) {
+  config.execution.runConstructionChecker = true;
+  qc1.setLogicalQubitAncillary(1);
+  qc1.setLogicalQubitGarbage(1);
+  qc1.x(1);
+  qc1.h(0);
+  qc2 = qc1;
+  qc2.z(0);
+
+  // A phase after H preserves all measurement probabilities.
+  ec::EquivalenceCheckingManager after(qc1, qc2, config);
+  after.run();
+  EXPECT_EQ(after.equivalence(), ec::EquivalenceCriterion::Equivalent);
+
+  // X after H equals Z before H and flips the outcome for |+>.
+  qc2 = qc1;
+  qc2.x(0);
+  ec::EquivalenceCheckingManager before(qc1, qc2, config);
+  before.run();
+  EXPECT_EQ(before.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+}
+
 TEST_F(PartialEquivalenceTest, IgnoresOnlyCommonGarbage) {
   config.optimizations.fuseSingleQubitGates = false;
   for (const auto alternating : {false, true}) {

@@ -91,8 +91,10 @@ when the `check_partial_equivalence` option is set to `True`.
 1. **Construction Equivalence Checker:** Without ancillary inputs, the checker
    forms the relative unitary and measures its weight outside diagonal blocks
    defined by the measured outputs. This preserves interference between data
-   inputs. Ancillary inputs use the structural garbage-reduction path, which
-   does not provide the same norm guarantee.
+   inputs. With ancillary inputs, the checker compares the measurement effects
+   $A^\dagger P_y A$ for each joint outcome $y$. Here $A$ maps the allowed
+   inputs to the full output state, and $P_y$ selects the rows for outcome $y$.
+   The checker stores all effects in one block-diagonal matrix per circuit.
 
 2. **Alternating Equivalence Checker:** The checker applies the circuits from
    opposite sides to construct their relative functionality. Without ancillary

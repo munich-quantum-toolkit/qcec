@@ -21,6 +21,7 @@
 #include <cassert>
 #include <cstddef>
 #include <memory>
+#include <type_traits>
 #include <utility>
 
 namespace ec {
@@ -135,19 +136,13 @@ public:
   }
   void reduceAncillae() { reduceAncillae(internalState); }
 
-  /**
-   Reduces garbage qubits such that the matrix will be equal to another reduced
-   matrix iff the two underlying circuits are partially equivalent.
-   **/
-  void reduceGarbage(DDType& state) {
-    if constexpr (std::is_same_v<DDType, dd::VectorDD>) {
-      state = package->reduceGarbage(state, qc->getGarbage(), true);
-    } else if constexpr (std::is_same_v<DDType, dd::MatrixDD>) {
-      state = package->reduceGarbage(state, qc->getGarbage(),
-                                     static_cast<bool>(direction), true);
-    }
+  /// Sum over unobserved outputs of a simulated state.
+  void reduceGarbage()
+    requires std::is_same_v<DDType, dd::VectorDD>
+  {
+    internalState =
+        package->reduceGarbage(internalState, qc->getGarbage(), true);
   }
-  void reduceGarbage() { reduceGarbage(internalState); }
 
   void incRef(DDType& state) { package->incRef(state); }
   void incRef() { incRef(internalState); }
