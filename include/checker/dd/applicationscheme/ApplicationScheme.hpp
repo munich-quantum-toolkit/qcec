@@ -25,7 +25,8 @@ enum class ApplicationSchemeType : std::uint8_t {
   OneToOne = 1,
   Lookahead = 2,
   GateCost = 3,
-  Proportional = 4
+  Proportional = 4,
+  Frontier = 5
 };
 
 inline std::string
@@ -39,6 +40,8 @@ toString(const ApplicationSchemeType& applicationScheme) noexcept {
     return "lookahead";
   case ApplicationSchemeType::GateCost:
     return "gate_cost";
+  case ApplicationSchemeType::Frontier:
+    return "frontier";
   default:
     return "proportional";
   }
@@ -63,6 +66,9 @@ applicationSchemeFromString(const std::string& applicationScheme) noexcept {
   }
   if ((applicationScheme == "proportional") || (applicationScheme == "4")) {
     return ApplicationSchemeType::Proportional;
+  }
+  if ((applicationScheme == "frontier") || (applicationScheme == "5")) {
+    return ApplicationSchemeType::Frontier;
   }
   std::cerr << "Unknown application scheme: " << applicationScheme
             << ". Defaulting to proportional!\n";

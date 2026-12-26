@@ -64,8 +64,7 @@ public:
         ApplicationSchemeType::Proportional;
     ApplicationSchemeType simulationScheme =
         ApplicationSchemeType::Proportional;
-    ApplicationSchemeType alternatingScheme =
-        ApplicationSchemeType::Proportional;
+    ApplicationSchemeType alternatingScheme = ApplicationSchemeType::Frontier;
 
     // options for the gate cost application scheme
     std::string profile;

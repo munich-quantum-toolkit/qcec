@@ -59,6 +59,11 @@ class ApplicationScheme(enum.IntEnum):
     compilation_flow = 3
     """Alias for :attr:`~ApplicationScheme.gate_cost`."""
 
+    frontier = 5
+    """
+    Groups gates that are next on every qubit they touch. This is the default for the alternating checker.
+    """
+
     proportional = 4
     """
     Alternates between applications from the first and the second circuit, but applies the gates in proportion to the number of gates in each circuit.

@@ -11,12 +11,19 @@
 #include "checker/dd/DDAlternatingChecker.hpp"
 
 #include "EquivalenceCriterion.hpp"
+#include "checker/EquivalenceChecker.hpp"
 #include "checker/dd/DDEquivalenceChecker.hpp"
 #include "checker/dd/DDPackageConfigs.hpp"
+#include "checker/dd/TaskManager.hpp"
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/LookaheadApplicationScheme.hpp"
+#include "dd/Operations.hpp"
+#include "dd/Package.hpp"
 #include "ir/Definitions.hpp"
+#include "ir/Permutation.hpp"
+#include "ir/operations/Operation.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <nlohmann/json.hpp>
@@ -56,7 +63,174 @@ void DDAlternatingChecker::initialize() {
   functionality = dd->reduceAncillae(functionality, ancillary);
 }
 
+namespace {
+// Include Toffoli decompositions, but bound the size of each fused matrix.
+constexpr std::size_t MAX_BLOCK_QUBITS = 3;
+
+/// Track the next operation on each logical qubit without building its DD.
+struct Frontier {
+  struct Gate {
+    const qc::Operation* op;
+    qc::Targets wires;
+  };
+
+  const qc::Permutation* layout;
+  std::vector<Gate> gates;
+  std::vector<std::vector<std::size_t>> pending;
+  std::size_t next = 0;
+  std::size_t remaining = 0;
+
+  Frontier(TaskManager<dd::MatrixDD>& task, const EquivalenceChecker& checker,
+           const std::size_t nqubits)
+      : layout(&task.getCircuit()->initialLayout), pending(nqubits + 1U) {
+    gates.reserve(static_cast<std::size_t>(task.getCircuit()->cend() -
+                                           task.getIterator()));
+    while (!task.finished() && !checker.isDone()) {
+      const auto& op = *task();
+      auto& wires = gates.emplace_back(Gate{.op = &op, .wires = {}}).wires;
+      const auto used = op.getUsedQubits();
+      wires.reserve(used.size());
+      for (const auto q : used) {
+        wires.push_back(layout->apply(q));
+      }
+      // Scalar gates commute with all qubits but must retain their phase.
+      if (wires.empty()) {
+        wires.push_back(static_cast<qc::Qubit>(nqubits));
+      }
+      for (const auto q : wires) {
+        pending.at(q).push_back(remaining);
+      }
+      ++remaining;
+      task.advanceIterator();
+    }
+  }
+
+  [[nodiscard]] bool ready(const std::size_t i) const {
+    return std::ranges::all_of(gates[i].wires,
+                               [&](auto q) { return pending[q].back() == i; });
+  }
+
+  void pop(const std::size_t i) {
+    for (const auto q : gates[i].wires) {
+      pending[q].pop_back();
+    }
+    gates[i].op = nullptr;
+    --remaining;
+    while (next < gates.size() && gates[next].op == nullptr) {
+      ++next;
+    }
+  }
+
+  // Disjoint gates can cancel in any order at the outputs.
+  void cancelOutputs(Frontier& other, const EquivalenceChecker& checker) {
+    for (auto i = gates.size(); i > 0 && !checker.isDone();) {
+      const auto& gate = gates[--i];
+      const auto& stack = other.pending[gate.wires.front()];
+      if (!stack.empty() && gate.op->equals(*other.gates[stack.back()].op) &&
+          ready(i) && other.ready(stack.back())) {
+        other.pop(stack.back());
+        pop(i);
+      }
+    }
+  }
+
+  void startFromInputs() {
+    for (auto& stack : pending) {
+      std::ranges::reverse(stack);
+    }
+  }
+
+  [[nodiscard]] const qc::Targets& anchor(const Frontier& other) const {
+    const auto& wires = gates[next].wires;
+    if (other.remaining != 0) {
+      const auto& candidate = other.gates[other.next].wires;
+      // Prefer the wider of two overlapping gates if it fits in one block.
+      if (candidate.size() > wires.size() &&
+          candidate.size() <= MAX_BLOCK_QUBITS &&
+          std::ranges::any_of(wires, [&](auto q) {
+            return std::ranges::find(candidate, q) != candidate.end();
+          })) {
+        return candidate;
+      }
+    }
+    return wires;
+  }
+
+  dd::MatrixDD take(const qc::Targets& wires, dd::Package& package,
+                    const EquivalenceChecker& checker, const bool inverse) {
+    auto block = dd::MatrixDD::one();
+    while (!checker.isDone()) {
+      // Only pass disjoint gates. A gate must lead every wire it touches.
+      const auto wire = std::ranges::find_if(wires, [&](auto q) {
+        if (pending[q].empty()) {
+          return false;
+        }
+        const auto i = pending[q].back();
+        return ready(i) && std::ranges::all_of(gates[i].wires, [&](auto p) {
+                 return std::ranges::find(wires, p) != wires.end();
+               });
+      });
+      if (wire == wires.end()) {
+        break;
+      }
+      const auto i = pending[*wire].back();
+      const auto matrix = dd::getDD(*gates[i].op, package, *layout, inverse);
+      block = inverse ? package.multiply(block, matrix)
+                      : package.multiply(matrix, block);
+      pop(i);
+      if (wires.size() > MAX_BLOCK_QUBITS) {
+        break;
+      }
+    }
+    return block;
+  }
+};
+} // namespace
+
+void DDAlternatingChecker::applyBlocks() {
+  // Process SWAPs as gates so both schedules keep a fixed wire mapping.
+  const bool sameLayout = taskManager1.hasSamePermutation(taskManager2);
+  if (functionality.isIdentity() && sameLayout) {
+    while (!isDone() && gatesAreIdentical()) {
+      taskManager1.advanceIterator();
+      taskManager2.advanceIterator();
+    }
+  }
+  if (taskManager1.finished() || taskManager2.finished() || isDone()) {
+    return;
+  }
+  Frontier left(taskManager1, *this, nqubits);
+  Frontier right(taskManager2, *this, nqubits);
+  // Conjugation preserves the Frobenius distance to identity.
+  if (!configuration.functionality.checkPartialEquivalence &&
+      !hasAncillaryInputs() && sameLayout &&
+      qc1->outputPermutation == qc2->outputPermutation) {
+    left.cancelOutputs(right, *this);
+  }
+  left.startFromInputs();
+  right.startFromInputs();
+  while ((left.remaining != 0 || right.remaining != 0) && !isDone()) {
+    // Start with the side that has the larger fraction left.
+    const bool preferLeft = left.remaining * right.gates.size() >=
+                            right.remaining * left.gates.size();
+    const auto& wires = preferLeft ? left.anchor(right) : right.anchor(left);
+    // Build the inverse on the right in reverse multiplication order.
+    const auto a = left.take(wires, *dd, *this, false);
+    const auto b = right.take(wires, *dd, *this, true);
+    const auto result = dd->multiply(dd->multiply(a, functionality), b);
+    dd->incRef(result);
+    dd->decRef(functionality);
+    functionality = result;
+    dd->garbageCollect();
+  }
+}
+
 void DDAlternatingChecker::execute() {
+  if (configuration.application.alternatingScheme ==
+      ApplicationSchemeType::Frontier) {
+    applyBlocks();
+    return;
+  }
   while (!taskManager1.finished() && !taskManager2.finished() && !isDone()) {
     // skip over any SWAP operations
     taskManager1.applySwapOperations();
@@ -68,7 +242,8 @@ void DDAlternatingChecker::execute() {
       if (functionality.isIdentity() &&
           (configuration.application.alternatingScheme !=
            ApplicationSchemeType::Lookahead) &&
-          gatesAreIdentical()) {
+          gatesAreIdentical() &&
+          taskManager1.hasSamePermutation(taskManager2)) {
         taskManager1.advanceIterator();
         taskManager2.advanceIterator();
         continue;
@@ -159,7 +334,7 @@ EquivalenceCriterion DDAlternatingChecker::checkEquivalence() {
   const auto& op1 = *taskManager1();
   const auto& op2 = *taskManager2();
 
-  return op1.equals(op2) && taskManager1.hasSamePermutation(taskManager2);
+  return op1.equals(op2);
 }
 
 bool DDAlternatingChecker::canHandle(const qc::QuantumComputation& qc1,
@@ -200,6 +375,10 @@ DDAlternatingChecker::DDAlternatingChecker(const qc::QuantumComputation& circ1,
   // gates from the second circuit shall be applied "from the right"
   taskManager2.flipDirection();
 
+  if (configuration.application.alternatingScheme ==
+      ApplicationSchemeType::Frontier) {
+    return;
+  }
   initializeApplicationScheme(configuration.application.alternatingScheme);
 
   // special treatment for the lookahead application scheme
