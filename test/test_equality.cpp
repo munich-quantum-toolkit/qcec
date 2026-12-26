@@ -10,6 +10,7 @@
 
 #include "EquivalenceCheckingManager.hpp"
 #include "EquivalenceCriterion.hpp"
+#include "checker/dd/DDAlternatingChecker.hpp"
 #include "checker/dd/DDEquivalenceChecker.hpp"
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "dd/DDDefinitions.hpp"
@@ -344,6 +345,47 @@ TEST_F(EqualityTest, ControlledRZControlTargetSwap) {
   ec::EquivalenceCheckingManager crzz(qc1, qc2, config);
   crzz.run();
   EXPECT_EQ(crzz.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+}
+
+TEST_F(EqualityTest, FrontierSchemeRespectsSharedControls) {
+  config.execution.runAlternatingChecker = true;
+  config.application.alternatingScheme = ec::ApplicationSchemeType::Frontier;
+  config.optimizations.reorderOperations = false;
+  config.optimizations.fuseSingleQubitGates = false;
+  qc1 = qc::QuantumComputation(3);
+  qc1.cx(0, 1);
+  qc1.h(2);
+  qc1.x(0);
+
+  for (const auto before : {false, true}) {
+    qc2 = qc::QuantumComputation(3);
+    qc2.h(2);
+    if (before) {
+      qc2.x(0);
+    }
+    qc2.cx(0, 1);
+    if (!before) {
+      qc2.x(0);
+    }
+    qc2.gphase(0.5);
+    ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
+    ecm.run();
+    EXPECT_EQ(ecm.equivalence(),
+              before ? ec::EquivalenceCriterion::NotEquivalent
+                     : ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
+  }
+}
+
+TEST_F(EqualityTest, CommonGateActsOnDifferentOutputs) {
+  qc1 = qc::QuantumComputation(2);
+  qc2 = qc::QuantumComputation(2);
+  qc1.swap(0, 1);
+  qc1.outputPermutation = {{0, 1}, {1, 0}};
+  // The output permutation reverses the direction of the first CNOT.
+  qc1.cx(0, 1);
+  qc2.cx(0, 1);
+  ec::DDAlternatingChecker checker(qc1, qc2, config);
+  EXPECT_EQ(checker.run(), ec::EquivalenceCriterion::NotEquivalent);
 }
 
 // A controlled phase gate is symmetric in its control and target qubits.

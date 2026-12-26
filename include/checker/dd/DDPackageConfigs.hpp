@@ -57,21 +57,23 @@ struct ConstructionDDPackageConfig : public dd::DDPackageConfig {
 };
 
 struct AlternatingDDPackageConfig : public dd::DDPackageConfig {
-  // The alternating checker requires more resources for matrices.
-  static constexpr std::size_t UT_MAT_NBUCKET = 65'536U;
-  static constexpr std::size_t CT_MAT_ADD_NBUCKET = 65'536U;
-  static constexpr std::size_t CT_MAT_MAT_MULT_NBUCKET = 65'536U;
-
-  // The alternating checker does not need any vector nodes
-  static constexpr std::size_t UT_VEC_NBUCKET = 1U;
-  static constexpr std::size_t UT_VEC_INITIAL_ALLOCATION_SIZE = 1U;
-
-  // The alternating needs no vector addition, matrix-vector multiplication,
-  // kronecker products, or inner products.
-  static constexpr std::size_t CT_VEC_ADD_NBUCKET = 1U;
-  static constexpr std::size_t CT_MAT_VEC_MULT_NBUCKET = 1U;
-  static constexpr std::size_t CT_VEC_KRON_NBUCKET = 1U;
-  static constexpr std::size_t CT_MAT_KRON_NBUCKET = 1U;
-  static constexpr std::size_t CT_VEC_INNER_PROD_NBUCKET = 1U;
+  /// Keep the matrix caches small for near-identity products.
+  constexpr AlternatingDDPackageConfig() {
+    ctMatAddNumBucket = 1024U;
+    ctMatMatMultNumBucket = 1024U;
+    // The alternating checker only multiplies and adds matrices.
+    utVecNumBucket = 1U;
+    utVecInitialAllocationSize = 1U;
+    ctVecAddNumBucket = 1U;
+    ctVecAddMagNumBucket = 1U;
+    ctMatAddMagNumBucket = 1U;
+    ctVecConjNumBucket = 1U;
+    ctMatConjTransNumBucket = 1U;
+    ctMatVecMultNumBucket = 1U;
+    ctVecKronNumBucket = 1U;
+    ctMatKronNumBucket = 1U;
+    ctMatTraceNumBucket = 1U;
+    ctVecInnerProdNumBucket = 1U;
+  }
 };
 } // namespace ec

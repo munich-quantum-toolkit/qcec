@@ -11,6 +11,7 @@
 #include "Configuration.hpp"
 #include "EquivalenceCheckingManager.hpp"
 #include "checker/dd/DDConstructionChecker.hpp"
+#include "checker/dd/DDSimulationChecker.hpp"
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "checker/dd/simulation/StateType.hpp"
 #include "ir/QuantumComputation.hpp"
@@ -21,6 +22,7 @@
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <thread>
 
@@ -81,6 +83,22 @@ TEST(CheckerSerialization, RejectsNonObjectJson) {
   EXPECT_THROW(checker.json(json), nlohmann::json::type_error);
 }
 
+TEST(CheckerSerialization, FrontierSchemeRequiresAlternatingChecker) {
+  const auto frontier = ec::applicationSchemeFromString("frontier");
+  ec::Configuration config;
+  EXPECT_EQ(frontier, ec::ApplicationSchemeType::Frontier);
+  EXPECT_EQ(config.application.alternatingScheme, frontier);
+  EXPECT_EQ(config.json()["application"]["alternating"], "frontier");
+
+  const qc::QuantumComputation circuit(1);
+  config.application.constructionScheme = frontier;
+  config.application.simulationScheme = frontier;
+  EXPECT_THROW(ec::DDConstructionChecker(circuit, circuit, config),
+               std::invalid_argument);
+  EXPECT_THROW(ec::DDSimulationChecker(circuit, circuit, config),
+               std::invalid_argument);
+}
+
 TEST_P(FunctionalityTest, Reference) {
   config.execution.runConstructionChecker = true;
 
@@ -98,6 +116,14 @@ TEST_P(FunctionalityTest, Proportional) {
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcAlternative, config);
   ecm.run();
   std::cout << ecm.getResults() << "\n";
+  EXPECT_TRUE(ecm.getResults().consideredEquivalent());
+}
+
+TEST_P(FunctionalityTest, Frontier) {
+  config.execution.runAlternatingChecker = true;
+
+  ec::EquivalenceCheckingManager ecm(qcOriginal, qcAlternative, config);
+  ecm.run();
   EXPECT_TRUE(ecm.getResults().consideredEquivalent());
 }
 
