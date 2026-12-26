@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Preserve small symbolic coefficients when combining ZX phases ([#1206])
+  ([**@burgholzer**])
 - 🐛 Report matching parameter samples as probable equivalence ([#1204])
   ([**@burgholzer**])
 - 🐛 Account for circuit global phases and correct the ZX phase of Y ([#1205])
@@ -406,6 +408,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1206]: https://github.com/munich-quantum-toolkit/qcec/pull/1206
 [#1205]: https://github.com/munich-quantum-toolkit/qcec/pull/1205
 [#1204]: https://github.com/munich-quantum-toolkit/qcec/pull/1204
 [#1198]: https://github.com/munich-quantum-toolkit/qcec/pull/1198

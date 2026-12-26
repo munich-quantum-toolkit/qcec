@@ -316,7 +316,7 @@ public:
   void addPhase(const Vertex v, const PiExpression& phase) {
     auto& vertex = vertices[v];
     if (vertex.has_value()) {
-      vertex->phase += phase;
+      vertex->phase = addPhases(vertex->phase, phase);
     }
   }
 

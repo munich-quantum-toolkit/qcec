@@ -11,7 +11,9 @@
 #include "checker/zx/Utils.hpp"
 
 #include "checker/zx/ZXDefinitions.hpp"
+#include "ir/operations/Expression.hpp"
 
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -144,6 +146,29 @@ bool operator==(const Edges::EdgeIterator& a, const Edges::EdgeIterator& b) {
 }
 bool operator!=(const Edges::EdgeIterator& a, const Edges::EdgeIterator& b) {
   return !(a == b);
+}
+
+PiExpression addPhases(const PiExpression& lhs, const PiExpression& rhs) {
+  if (lhs.isConstant() || rhs.isConstant()) {
+    return lhs + rhs;
+  }
+
+  // A small coefficient can give an arbitrary phase for an unbound variable.
+  // The IR expression sum drops coefficients below its numeric tolerance.
+  std::map<sym::Variable, double> coefficients;
+  for (const auto& term : lhs) {
+    coefficients[term.getVar()] += term.getCoeff();
+  }
+  for (const auto& term : rhs) {
+    coefficients[term.getVar()] += term.getCoeff();
+  }
+  std::vector<sym::Term<double>> terms;
+  for (const auto& [variable, coefficient] : coefficients) {
+    if (coefficient != 0.) {
+      terms.emplace_back(variable, coefficient);
+    }
+  }
+  return PiExpression{terms, lhs.getConst() + rhs.getConst()};
 }
 
 bool isPauli(const PiExpression& expr) {

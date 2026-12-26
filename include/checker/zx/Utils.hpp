@@ -25,6 +25,10 @@
 
 namespace ec::zx {
 
+/// Add phases without rounding away nonzero symbolic coefficients.
+[[nodiscard]] PiExpression addPhases(const PiExpression& lhs,
+                                     const PiExpression& rhs);
+
 /**
  * @brief Struct to represent a (half-)edge in a ZX-diagram
  */
