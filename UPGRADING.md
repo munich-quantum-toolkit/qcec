@@ -20,7 +20,8 @@ independently and report a phase difference between identical operations.
 
 If you verified circuits containing XXplusYY or XXminusYY gates with the ZX
 checker enabled, rerun those checks after upgrading. The ZX checker could treat
-gates whose angles differ by 2π as identical and incorrectly report equivalence.
+gates whose angles differ by 2π as identical. It could also reverse the sign of
+a rotation and report different circuits as equivalent.
 
 ## [3.12.1]
 

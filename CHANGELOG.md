@@ -12,8 +12,8 @@ releases may include breaking changes.
 
 ### Fixed
 
-- 🐛 Correct the R axis and global phase in the ZX checker ([#1198])
-  ([**@burgholzer**])
+- 🐛 Correct the R axis, XX±YY signs, and global phase in the ZX checker
+  ([#1198]) ([**@burgholzer**])
 - 🐛 Preserve the angle of XXplusYY and XXminusYY gates in the ZX checker
   ([#1197]) ([**@Arnav123-s**])
 

@@ -598,26 +598,26 @@ TEST_F(ZXFunctionalityTest, ISWAP) {
 
 TEST_F(ZXFunctionalityTest, XXplusYY) {
   constexpr auto theta = PI / 4.;
-  constexpr auto beta = PI / 2.;
+  constexpr auto beta = PI / 4.;
 
   qc = qc::QuantumComputation(2);
   qc.xx_plus_yy(theta, beta, 0, 1);
 
   auto qcPrime = qc::QuantumComputation(2);
-  qcPrime.rz(beta, 1);
+  qcPrime.rz(-beta, 1);
   qcPrime.rz(-qc::PI_2, 0);
   qcPrime.sx(0);
   qcPrime.rz(qc::PI_2, 0);
   qcPrime.s(1);
   qcPrime.cx(0, 1);
-  qcPrime.ry(theta / 2, 0);
-  qcPrime.ry(theta / 2, 1);
+  qcPrime.ry(-theta / 2, 0);
+  qcPrime.ry(-theta / 2, 1);
   qcPrime.cx(0, 1);
   qcPrime.rz(-qc::PI_2, 0);
   qcPrime.sdg(1);
   qcPrime.sxdg(0);
   qcPrime.rz(qc::PI_2, 0);
-  qcPrime.rz(-beta, 1);
+  qcPrime.rz(beta, 1);
 
   checkEquivalence(qc, qcPrime, {0, 1});
 
@@ -641,7 +641,7 @@ TEST_F(ZXFunctionalityTest, XXplusYY) {
 
 TEST_F(ZXFunctionalityTest, XXminusYY) {
   constexpr auto theta = PI / 4.;
-  constexpr auto beta = -PI / 2.;
+  constexpr auto beta = -PI / 4.;
 
   qc = qc::QuantumComputation(2);
   qc.xx_minus_yy(theta, beta, 0, 1);
@@ -653,8 +653,8 @@ TEST_F(ZXFunctionalityTest, XXminusYY) {
   qcPrime.rz(qc::PI_2, 0);
   qcPrime.s(1);
   qcPrime.cx(0, 1);
-  qcPrime.ry(-theta / 2, 0);
-  qcPrime.ry(theta / 2, 1);
+  qcPrime.ry(theta / 2, 0);
+  qcPrime.ry(-theta / 2, 1);
   qcPrime.cx(0, 1);
   qcPrime.sdg(1);
   qcPrime.rz(-qc::PI_2, 0);

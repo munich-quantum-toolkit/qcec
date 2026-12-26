@@ -22,7 +22,6 @@
 #include "ir/operations/Operation.hpp"
 
 #include <cstddef>
-#include <optional>
 #include <vector>
 
 namespace ec::zx {
@@ -74,16 +73,8 @@ protected:
                          std::vector<Vertex>& qubits,
                          const PiExpression& phase = PiExpression(),
                          EdgeType type = EdgeType::Simple);
-  static void
-  addRz(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-        std::vector<Vertex>& qubits,
-        const std::optional<double>& unconvertedPhase = std::nullopt);
-  static void addRx(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-                    std::vector<Vertex>& qubits);
   static void addYPhase(ZXDiagram& diag, const PiExpression& phase,
                         Qubit target, std::vector<Vertex>& qubits);
-  static void addRy(ZXDiagram& diag, const PiExpression& phase, Qubit target,
-                    std::vector<Vertex>& qubits);
   static void addCnot(ZXDiagram& diag, Qubit ctrl, Qubit target,
                       std::vector<Vertex>& qubits,
                       EdgeType type = EdgeType::Simple);
@@ -112,12 +103,6 @@ protected:
   static void addMcrccx(ZXDiagram& diag, const std::vector<Qubit>& controls,
                         Qubit qubit0, Qubit qubit1, Qubit qubit2,
                         std::vector<Vertex>& qubits);
-  static void addXXplusYY(ZXDiagram& diag, const PiExpression& halfTheta,
-                          const PiExpression& beta, Qubit qubit0, Qubit qubit1,
-                          std::vector<Vertex>& qubits);
-  static void addXXminusYY(ZXDiagram& diag, const PiExpression& halfTheta,
-                           const PiExpression& beta, Qubit qubit0, Qubit qubit1,
-                           std::vector<Vertex>& qubits);
   static void addCcx(ZXDiagram& diag, Qubit ctrl0, Qubit ctrl1, Qubit target,
                      std::vector<Vertex>& qubits);
   static void addCcz(ZXDiagram& diag, Qubit ctrl0, Qubit ctrl1, Qubit target,
@@ -145,7 +130,7 @@ protected:
                                std::vector<Vertex>& qubits,
                                const qc::Permutation& initialLayout);
 
-  static PiExpression parseParam(const qc::Operation* op, std::size_t i,
+  static PiExpression parseParam(const qc::Operation& op, std::size_t i,
                                  double scale = 1.0);
 };
 } // namespace ec::zx
