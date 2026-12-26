@@ -20,9 +20,12 @@
 #include "checker/dd/applicationscheme/ProportionalApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/SequentialApplicationScheme.hpp"
 #include "dd/ComplexNumbers.hpp"
+#include "dd/DDDefinitions.hpp"
 #include "dd/MatrixComparison.hpp"
 #include "dd/Node.hpp"
+#include "dd/Package.hpp"
 #include "ir/Definitions.hpp"
+#include "ir/QuantumComputation.hpp"
 
 #include <algorithm>
 #include <array>
@@ -60,11 +63,11 @@ Matrix tagOutputs(dd::Package& package, const Matrix& root,
       std::array<Matrix, 4> children{};
       if (edge.isTerminal() || edge.p->v < q) {
         const auto child =
-            self(self, Matrix{edge.p, dd::Complex::one()}, q, level);
+            self(self, Matrix{.p = edge.p, .w = dd::Complex::one()}, q, level);
         children = {child, zero, zero, child};
       } else {
         for (std::size_t i = 0; i < children.size(); ++i) {
-          children[i] = self(self, edge.p->e[i], q, level);
+          children.at(i) = self(self, edge.p->e.at(i), q, level);
         }
       }
       if (measured[q]) {
@@ -79,16 +82,16 @@ Matrix tagOutputs(dd::Package& package, const Matrix& root,
       }
     }
     const auto& result = it->second;
-    return {result.p, package.cn.lookup(result.w * edge.w)};
+    return {.p = result.p, .w = package.cn.lookup(result.w * edge.w)};
   };
   return tag(tag, root, measured.size(), measured.size() + labels);
 }
 
 // Squared Frobenius norm divided by the matrix dimension. Each skipped
 // identity level doubles both quantities and needs no explicit contribution.
-long double squaredNorm(const Matrix& root) {
-  std::unordered_map<const dd::mNode*, long double> cache;
-  const auto norm = [&](const auto& self, const Matrix& edge) -> long double {
+double squaredNorm(const Matrix& root) {
+  std::unordered_map<const dd::mNode*, double> cache;
+  const auto norm = [&](const auto& self, const Matrix& edge) -> double {
     const auto weight = dd::ComplexNumbers::mag2(edge.w);
     if (edge.isTerminal()) {
       return weight;
