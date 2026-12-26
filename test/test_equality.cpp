@@ -202,6 +202,8 @@ TEST_F(EqualityTest, AlternatingTracksSwapsBeforeCancellingGates) {
   qc2.x(0);
 
   config.execution.runAlternatingChecker = true;
+  config.application.alternatingScheme =
+      ec::ApplicationSchemeType::Proportional;
   config.optimizations.elidePermutations = false;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
