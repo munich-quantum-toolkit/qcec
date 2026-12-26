@@ -554,7 +554,7 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
       addXSpider(diag, target, qubits, rotationPhase());
       break;
     case qc::OpType::Y:
-      diag.addGlobalPhase(PiExpression{-PiRational(1, 2)});
+      diag.addGlobalPhase(PiExpression{PiRational(1, 2)});
       addZSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       addXSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       break;
@@ -911,6 +911,7 @@ FunctionalityConstruction::op_it FunctionalityConstruction::parseCompoundOp(
 ZXDiagram FunctionalityConstruction::buildFunctionality(
     const qc::QuantumComputation* qc) {
   ZXDiagram diag(qc->getNqubits());
+  diag.addGlobalPhase(PiExpression{PiRational{qc->getGlobalPhase()}});
   std::vector<Vertex> qubits(qc->getNqubits());
   for (std::size_t i = 0; i < qc->getNqubits(); ++i) {
     diag.removeEdge(i, i + qc->getNqubits());

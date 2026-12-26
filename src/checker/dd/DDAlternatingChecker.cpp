@@ -15,7 +15,6 @@
 #include "checker/dd/DDPackageConfigs.hpp"
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/LookaheadApplicationScheme.hpp"
-#include "dd/Package.hpp"
 #include "ir/Definitions.hpp"
 
 #include <cassert>
@@ -29,8 +28,7 @@
 namespace ec {
 void DDAlternatingChecker::initialize() {
   DDEquivalenceChecker::initialize();
-  // create the full identity matrix
-  functionality = dd::Package::makeIdent();
+  functionality = initialMatrix(qc1->getGlobalPhase() - qc2->getGlobalPhase());
   dd->incRef(functionality);
 
   // Only count ancillaries that are present in but not acted upon in both of

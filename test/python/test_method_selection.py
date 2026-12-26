@@ -200,15 +200,26 @@ def test_compilation_method() -> None:
 
 
 @pytest.mark.parametrize("method", ["alternating", "construction", "zx"])
-def test_empty_global_phase(method: str) -> None:
+def test_circuit_global_phase(method: str) -> None:
     """Test preservation of global-phase results with explicit checkers."""
     circuit = QuantumCircuit(1)
     shifted = circuit.copy()
-    shifted.global_phase = 0.5
+    shifted.global_phase = 0.375
     config = Configuration()
     config.execution.method = method
     result = verify(circuit, shifted, configuration=config)
     assert result.equivalence == EquivalenceCriterion.equivalent_up_to_global_phase
+
+    circuit.h(0)
+    shifted.h(0)
+    assert (
+        verify(circuit, shifted, configuration=config).equivalence == EquivalenceCriterion.equivalent_up_to_global_phase
+    )
+
+    # P(theta) = exp(i theta/2) RZ(theta).
+    circuit.p(0.75, 0)
+    shifted.rz(0.75, 0)
+    assert verify(circuit, shifted, configuration=config).equivalence == EquivalenceCriterion.equivalent
 
 
 def test_empty_hsf_rejected() -> None:
