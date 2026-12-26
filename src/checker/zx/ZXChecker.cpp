@@ -37,98 +37,48 @@ ZXEquivalenceChecker::ZXEquivalenceChecker(const qc::QuantumComputation& circ1,
   ::ec::zx::ZXDiagram dPrime =
       ::ec::zx::FunctionalityConstruction::buildFunctionality(qc2);
 
-  if ((qc1->getNancillae() != 0U) || (qc2->getNancillae() != 0U)) {
-    ancilla = true;
+  // Compose V†U before fixing the inputs. Postselecting the two circuits
+  // separately would hide any difference outside the zero output subspace.
+  std::vector<std::size_t> wiring(nqubits);
+  const auto first = invertPermutations(*qc1);
+  for (const auto [logical, second] : invertPermutations(*qc2)) {
+    wiring.at(second) = first.at(logical);
   }
-
-  const auto& p1 = invertPermutations(*qc1);
-  const auto& p2 = invertPermutations(*qc2);
-
-  /*
-   * The ZX diagram is built with the assumption that all ancilla qubits are
-   * garbage. Garbage ancilla qubits are initialized and post-selected to |0>.
-   * Consequently, if there are no data qubits, the ZX-diagram is equivalent to
-   * the empty diagram.
-   */
-  if (qc1->getNqubitsWithoutAncillae() == 0) {
-    this->miter = ::ec::zx::ZXDiagram();
-  } else {
-    const auto numQubits1 = static_cast<::ec::zx::Qubit>(qc1->getNqubits());
-    for (::ec::zx::Qubit i = 0; std::cmp_less(i, qc1->getNancillae()); ++i) {
-      const auto anc = numQubits1 - i - 1;
-      miter.makeAncilla(anc, static_cast<::ec::zx::Qubit>(
-                                 p1.at(static_cast<qc::Qubit>(anc))));
+  miter.concat(dPrime.invert(), wiring);
+  for (auto q = static_cast<qc::Qubit>(nqubits); q > 0; --q) {
+    if (qc1->logicalQubitIsAncillary(q - 1)) {
+      miter.initializeZero(q - 1);
     }
-    miter.invert();
   }
-
-  if (qc2->getNqubitsWithoutAncillae() == 0) {
-    return;
-  }
-  const auto numQubits2 = static_cast<::ec::zx::Qubit>(qc2->getNqubits());
-  for (::ec::zx::Qubit i = 0; std::cmp_less(i, qc2->getNancillae()); ++i) {
-    const auto anc = numQubits2 - i - 1;
-    dPrime.makeAncilla(
-        anc, static_cast<::ec::zx::Qubit>(p2.at(static_cast<qc::Qubit>(anc))));
-  }
-  miter.concat(dPrime);
 }
 
 EquivalenceCriterion ZXEquivalenceChecker::run() {
   const auto start = std::chrono::steady_clock::now();
-  if (miter.getNQubits() == 0) {
-    if (miter.globalPhaseIsZero()) {
-      equivalence = EquivalenceCriterion::Equivalent;
-    } else {
-      equivalence = EquivalenceCriterion::EquivalentUpToGlobalPhase;
-    }
-    return equivalence;
+  if (nqubits != 0) {
+    ::ec::zx::fullReduceApproximate(miter, tolerance,
+                                    [this] { return isDone(); });
   }
-  ::ec::zx::fullReduceApproximate(miter, tolerance,
-                                  [this] { return isDone(); });
 
-  bool equivalent = true;
-
-  if (miter.getNEdges() == miter.getNQubits()) {
-    const auto& p1 = invert(invertPermutations(*qc1));
-    const auto& p2 = invert(invertPermutations(*qc2));
-
-    const auto nQubits = miter.getNQubits();
-    for (std::size_t i = 0U; i < nQubits; ++i) {
-      if (qc1->logicalQubitIsGarbage(static_cast<qc::Qubit>(i)) &&
-          qc2->logicalQubitIsGarbage(static_cast<qc::Qubit>(i))) {
-        continue;
-      }
-
-      const auto& in = miter.getInput(i);
-      const auto& edge = miter.incidentEdge(in, 0U);
-
-      if (edge.type == ::ec::zx::EdgeType::Hadamard) {
-        equivalent = false;
-        break;
-      }
-      const auto& out = edge.to;
-      const auto& q1 = miter.getVData(in);
-      const auto& q2 = miter.getVData(out);
-      assert(q1.has_value());
-      assert(q2.has_value());
-      if (p1.at(static_cast<qc::Qubit>(q1->qubit)) !=
-          p2.at(static_cast<qc::Qubit>(q2->qubit))) {
-        equivalent = false;
-        break;
-      }
+  // Each output must connect directly to its input or to a |0> state
+  // (a zero-phase Z spider behind a Hadamard edge in graph-like form).
+  std::size_t data = 0;
+  bool equivalent = miter.getNEdges() == nqubits;
+  for (qc::Qubit q = 0; equivalent && q < nqubits; ++q) {
+    const auto& edge = miter.incidentEdge(miter.getOutput(q), 0);
+    if (qc1->logicalQubitIsAncillary(q)) {
+      equivalent = edge.type == zx::EdgeType::Hadamard &&
+                   miter.type(edge.to) == zx::VertexType::Z &&
+                   miter.degree(edge.to) == 1 && miter.phase(edge.to).isZero();
+    } else {
+      equivalent = edge.type == zx::EdgeType::Simple &&
+                   edge.to == miter.getInput(data++);
     }
-  } else {
-    equivalent = false;
   }
 
   const auto end = std::chrono::steady_clock::now();
   runtime += std::chrono::duration<double>(end - start).count();
 
-  // non-equivalence might be due to incorrect assumption about the state of
-  // ancillaries or the check was aborted prematurely, so no information can be
-  // given
-  if ((!equivalent && ancilla) || isDone()) {
+  if ((!equivalent && qc1->getNancillae() != 0) || isDone()) {
     equivalence = EquivalenceCriterion::NoInformation;
   } else {
     if (equivalent) {
@@ -207,10 +157,14 @@ qc::Permutation invertPermutations(const qc::QuantumComputation& qc) {
 
 bool ZXEquivalenceChecker::canHandle(const qc::QuantumComputation& qc1,
                                      const qc::QuantumComputation& qc2) {
-  // no non-garbage ancillas allowed
-  if (qc1.getNancillae() - qc1.getNgarbageQubits() != 0U ||
-      qc2.getNancillae() - qc2.getNgarbageQubits() != 0U) {
+  if (qc1.getNqubits() != qc2.getNqubits()) {
     return false;
+  }
+  // Removing idle wires can leave unused entries in the ancillary flags.
+  for (qc::Qubit q = 0; q < qc1.getNqubits(); ++q) {
+    if (qc1.logicalQubitIsAncillary(q) != qc2.logicalQubitIsAncillary(q)) {
+      return false;
+    }
   }
   return ::ec::zx::FunctionalityConstruction::transformableToZX(&qc1) &&
          ::ec::zx::FunctionalityConstruction::transformableToZX(&qc2);

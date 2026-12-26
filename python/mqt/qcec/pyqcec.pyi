@@ -196,7 +196,7 @@ class Configuration:
         def set_all_ancillae_garbage(self) -> bool:
             """Set whether all ancillae should be treated as garbage qubits.
 
-            Defaults to :code:`False` but the ZX-calculus checker will not be able to handle circuits with non-garbage ancillae.
+            Defaults to :code:`False`.
             """
 
         @set_all_ancillae_garbage.setter

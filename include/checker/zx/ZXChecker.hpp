@@ -42,7 +42,6 @@ public:
 private:
   ::ec::zx::ZXDiagram miter;
   ::ec::zx::fp tolerance;
-  bool ancilla = false;
 };
 
 qc::Permutation complete(const qc::Permutation& p,

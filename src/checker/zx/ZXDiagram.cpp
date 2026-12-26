@@ -234,7 +234,8 @@ ZXDiagram& ZXDiagram::invert() {
   return *this;
 }
 
-ZXDiagram& ZXDiagram::concat(const ZXDiagram& rhs) {
+ZXDiagram& ZXDiagram::concat(const ZXDiagram& rhs,
+                             const std::vector<std::size_t>& wiring) {
   if (rhs.getNQubits() != this->getNQubits()) {
     throw ZXException(
         "Cannot concatenate Diagrams with differing number of qubits!");
@@ -263,7 +264,8 @@ ZXDiagram& ZXDiagram::concat(const ZXDiagram& rhs) {
           addEdge(newVs[i], newVs[to], type);
         }
       } else {
-        const auto outV = outputs[static_cast<std::size_t>(rhs.qubit(to))];
+        const auto index = static_cast<std::size_t>(rhs.qubit(to));
+        const auto outV = outputs[wiring.empty() ? index : wiring.at(index)];
         for (const auto& [interiorV, interiorType] :
              edges[outV]) { // redirect edges going to outputs
           if (interiorType == type) {
@@ -336,15 +338,18 @@ void ZXDiagram::closeGraph(const std::vector<Vertex>& qubitVertices) {
   }
 }
 
+void ZXDiagram::initializeZero(const std::size_t input) {
+  setType(inputs.at(input), VertexType::X);
+  inputs.erase(inputs.begin() + static_cast<std::ptrdiff_t>(input));
+}
+
 void ZXDiagram::makeAncilla(const Qubit qubit) { makeAncilla(qubit, qubit); }
 
 void ZXDiagram::makeAncilla(const Qubit in, const Qubit out) {
-  const auto inV = inputs[static_cast<std::size_t>(in)];
+  initializeZero(static_cast<std::size_t>(in));
   const auto outV = outputs[static_cast<std::size_t>(out)];
-  inputs.erase(inputs.begin() + in);
   outputs.erase(outputs.begin() + out);
 
-  setType(inV, VertexType::X);
   setType(outV, VertexType::X);
 }
 

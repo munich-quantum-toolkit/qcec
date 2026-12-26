@@ -204,6 +204,34 @@ TEST_F(ZXTest, Ancilla) {
   EXPECT_TRUE(ecm->getResults().consideredEquivalent());
 }
 
+TEST_F(ZXTest, CompareAncillaryOutputs) {
+  config.execution.method = "zx";
+  for (const auto anc : {0U, 1U}) {
+    const auto data = 1U - anc;
+    auto first = qc::QuantumComputation(2);
+    first.setLogicalQubitAncillary(anc);
+    first.setLogicalQubitGarbage(anc);
+    first.h(data);
+    first.h(anc);
+    auto second = first;
+    second.cz(data, anc);
+    first.h(data);
+    second.h(data);
+
+    // Postselecting the ancilla hides the change from |0> to a mixed state.
+    ecm =
+        std::make_unique<ec::EquivalenceCheckingManager>(first, second, config);
+    ecm->run();
+    EXPECT_EQ(ecm->equivalence(), ec::EquivalenceCriterion::NoInformation);
+
+    // Both circuits may leave the ancilla in the same nonzero state.
+    ecm =
+        std::make_unique<ec::EquivalenceCheckingManager>(first, first, config);
+    ecm->run();
+    EXPECT_EQ(ecm->equivalence(), ec::EquivalenceCriterion::Equivalent);
+  }
+}
+
 TEST_F(ZXTest, NegativeControlOnZeroAncilla) {
   using namespace qc::literals;
 
@@ -467,7 +495,7 @@ TEST_F(ZXTest, EmptyCircuitWithAncillas) {
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
-            ec::EquivalenceCriterion::Equivalent);
+            ec::EquivalenceCriterion::NoInformation);
 }
 
 TEST_F(ZXTest, EmptyCircuitWithAncillasAndGarbage) {
@@ -489,5 +517,5 @@ TEST_F(ZXTest, EmptyCircuitWithAncillasAndGarbage) {
 
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
-            ec::EquivalenceCriterion::Equivalent);
+            ec::EquivalenceCriterion::NoInformation);
 }
