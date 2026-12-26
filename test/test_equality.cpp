@@ -193,6 +193,23 @@ TEST_F(EqualityTest, NothingToDo) {
   EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::NoInformation);
 }
 
+TEST_F(EqualityTest, AlternatingTracksSwapsBeforeCancellingGates) {
+  qc1 = qc::QuantumComputation(2);
+  qc1.swap(0, 1);
+  qc1.x(0);
+  qc1.swap(0, 1);
+  qc2 = qc::QuantumComputation(2);
+  qc2.x(0);
+
+  config.execution.runAlternatingChecker = true;
+  config.application.alternatingScheme =
+      ec::ApplicationSchemeType::Proportional;
+  config.optimizations.elidePermutations = false;
+  ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
+  ecm.run();
+  EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+}
+
 TEST_F(EqualityTest, GlobalPhase) {
   qc1.x(0);
   qc2.x(0);

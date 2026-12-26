@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Respect tracked swaps when cancelling gates in the alternating checker
+  ([#1208]) ([**@burgholzer**])
 - 🐛 Preserve interference in partial checks with ancillary inputs ([#1203])
   ([**@burgholzer**])
 - 🐛 Compare ancillary outputs in the ZX checker ([#1202]) ([**@burgholzer**])
@@ -411,6 +413,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1208]: https://github.com/munich-quantum-toolkit/qcec/pull/1208
 [#1206]: https://github.com/munich-quantum-toolkit/qcec/pull/1206
 [#1205]: https://github.com/munich-quantum-toolkit/qcec/pull/1205
 [#1204]: https://github.com/munich-quantum-toolkit/qcec/pull/1204
