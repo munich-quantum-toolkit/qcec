@@ -382,16 +382,17 @@ public:
    * the second diagram are connected to the outputs of the first diagram. The
    * number of qubits of the two diagrams must be the same.
    * @param rhs second diagram
+   * @param wiring output index for each input of rhs, empty for identity
    * @return reference to the concatenated diagram
    */
-  ZXDiagram& concat(const ZXDiagram& rhs);
+  ZXDiagram& concat(const ZXDiagram& rhs,
+                    const std::vector<std::size_t>& wiring = {});
 
-  /**
-   * @brief Same as concat(const ZXDiagram&)
-   * @param rhs second diagram
-   * @return reference to the concatenated diagram
-   */
+  /// Concatenate with identity wiring.
   ZXDiagram& operator+=(const ZXDiagram& rhs) { return this->concat(rhs); }
+
+  /// Prepare an input in |0> and leave its output open.
+  void initializeZero(std::size_t input);
 
   /**
    * @brief Convert a qubit to an ancilla initialized and post-selected on |0>.

@@ -255,8 +255,9 @@ the preprocessed circuits or configuration. In particular:
 - Unbound parameters require `"auto"` or `"zx"`. Explicit ZX does not
   instantiate parameters if the symbolic check is inconclusive.
 - Alternating checking cannot handle an ancilla used by both circuits.
-- ZX checking requires supported gates and ancillary outputs. It does not
-  support partial or approximate equivalence checking.
+- ZX checking requires supported gates and matching ancillary input positions.
+  It compares all outputs and does not support partial or approximate
+  equivalence checking.
 - Simulation requires `max_sims > 0` and does not support approximate
   equivalence.
 - HSF requires `check_approximate_equivalence=True` and its documented gate and

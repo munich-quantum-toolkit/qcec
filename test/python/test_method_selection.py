@@ -157,13 +157,15 @@ def test_hard_timeout_method() -> None:
     assert "construction" in result["checkers"][0]["checker"].lower()
 
 
-def test_unsupported_zx_ancilla() -> None:
-    """Test rejection of non-garbage ancillary outputs by explicit ZX checks."""
+def test_zx_ancilla() -> None:
+    """Check that explicit ZX compares non-garbage ancillary outputs."""
     circuit = QuantumCircuit(1)
     circuit.add_register(AncillaRegister(1))
     circuit.h(1)
-    with pytest.raises(ValueError, match="ZX"):
-        verify(circuit, circuit, method="zx")
+    assert verify(circuit, circuit, method="zx").considered_equivalent()
+    other = circuit.copy()
+    other.z(1)
+    assert verify(circuit, other, method="zx").equivalence == EquivalenceCriterion.no_information
 
 
 @pytest.mark.parametrize("method", ["alternating", "construction", "simulation", "zx"])

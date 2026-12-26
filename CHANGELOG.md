@@ -12,6 +12,7 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Compare ancillary outputs in the ZX checker ([#1202]) ([**@burgholzer**])
 - 🐛 Preserve small symbolic coefficients when combining ZX phases ([#1206])
   ([**@burgholzer**])
 - 🐛 Report matching parameter samples as probable equivalence ([#1204])
@@ -411,6 +412,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [#1206]: https://github.com/munich-quantum-toolkit/qcec/pull/1206
 [#1205]: https://github.com/munich-quantum-toolkit/qcec/pull/1205
 [#1204]: https://github.com/munich-quantum-toolkit/qcec/pull/1204
+[#1202]: https://github.com/munich-quantum-toolkit/qcec/pull/1202
 [#1198]: https://github.com/munich-quantum-toolkit/qcec/pull/1198
 [#1197]: https://github.com/munich-quantum-toolkit/qcec/pull/1197
 [#1191]: https://github.com/munich-quantum-toolkit/qcec/pull/1191

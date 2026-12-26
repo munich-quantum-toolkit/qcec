@@ -17,7 +17,6 @@
 #include "checker/dd/DDHybridSchrodingerFeynmanChecker.hpp"
 #include "checker/dd/DDSimulationChecker.hpp"
 #include "checker/dd/simulation/StateType.hpp"
-#include "checker/zx/FunctionalityConstruction.hpp"
 #include "checker/zx/ZXChecker.hpp"
 #include "dd/ComplexNumbers.hpp"
 #include "ir/Definitions.hpp"
@@ -967,8 +966,7 @@ void EquivalenceCheckingManager::checkParallel() {
     tasksToExecute += configuration.simulation.maxSims;
   }
   if (configuration.shouldRunChecker("zx")) {
-    if (::ec::zx::FunctionalityConstruction::transformableToZX(&qc1) &&
-        ::ec::zx::FunctionalityConstruction::transformableToZX(&qc2)) {
+    if (ZXEquivalenceChecker::canHandle(qc1, qc2)) {
       ++tasksToExecute;
     } else {
       configuration.execution.runZXChecker = false;
@@ -1203,8 +1201,7 @@ void EquivalenceCheckingManager::checkSymbolic() {
   }
 
   if (!done.load()) {
-    if (::ec::zx::FunctionalityConstruction::transformableToZX(&qc1) &&
-        ::ec::zx::FunctionalityConstruction::transformableToZX(&qc2)) {
+    if (ZXEquivalenceChecker::canHandle(qc1, qc2)) {
       auto* const zxChecker = addChecker<ZXEquivalenceChecker>();
       if (!done.load()) {
         EquivalenceCriterion result{};

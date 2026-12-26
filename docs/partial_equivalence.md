@@ -105,12 +105,10 @@ when the `check_partial_equivalence` option is set to `True`.
    certain initial states. Partial equivalence is enabled by summing up the
    contributions of garbage qubits.
 
-4. **ZX-Calculus Equivalence Checker:** The ZX-calculus checker doesn't directly
-   support partial equivalence, which is not a problem for the equivalence
-   checking workflow, given that the ZX-calculus checker cannot demonstrate
-   non-equivalence of circuits due to its incompleteness. Therefore it will
-   simply output 'No Information' for circuits that are partially but not
-   totally equivalent.
+4. **ZX-Calculus Equivalence Checker:** This checker can prove total
+   equivalence, which implies partial equivalence. It fixes ancillary inputs to
+   zero and compares all outputs, including garbage. If the check cannot prove
+   equality with ancillary inputs, it returns no information.
 
 +++
 

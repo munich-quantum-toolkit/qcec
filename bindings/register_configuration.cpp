@@ -159,7 +159,7 @@ Defaults to :code:`2e-13` and should only be changed by users who know what they
               &Configuration::Execution::setAllAncillaeGarbage,
               R"pb(Set whether all ancillae should be treated as garbage qubits.
 
-Defaults to :code:`False` but the ZX-calculus checker will not be able to handle circuits with non-garbage ancillae.)pb");
+Defaults to :code:`False`.)pb");
 
   // optimization options
   optimizations.def(nb::init<>())
