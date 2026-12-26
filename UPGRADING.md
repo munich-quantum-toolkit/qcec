@@ -6,6 +6,14 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Alternating checker
+
+MQT QCEC now uses the frontier scheme by default for the alternating checker. To
+keep the previous schedule, pass
+`alternating_scheme=ApplicationScheme.proportional` to `verify` in Python or set
+`config.application.alternatingScheme = ec::ApplicationSchemeType::Proportional`
+in C++. Explicit scheme selections still take precedence.
+
 ### ZX equivalence checks with rotation gates
 
 Rerun checks involving R gates if the ZX checker was enabled. It could reflect

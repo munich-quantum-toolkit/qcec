@@ -25,6 +25,7 @@ from mqt.qcec.pyqcec import ApplicationScheme, Configuration, StateType
         ("lookahead", ApplicationScheme.lookahead),
         ("gate_cost", ApplicationScheme.gate_cost),
         ("compilation_flow", ApplicationScheme.gate_cost),
+        ("frontier", ApplicationScheme.frontier),
         ("proportional", ApplicationScheme.proportional),
     ],
 )
@@ -37,6 +38,14 @@ def test_application_scheme(application_scheme_string: str, application_scheme_e
     config.application.construction_scheme = application_scheme_enum
     config.application.simulation_scheme = application_scheme_enum
     config.application.alternating_scheme = application_scheme_enum
+
+
+def test_default_application_schemes() -> None:
+    """Only the alternating checker uses the frontier scheme by default."""
+    application = Configuration().application
+    assert application.alternating_scheme == ApplicationScheme.frontier
+    assert application.construction_scheme == ApplicationScheme.proportional
+    assert application.simulation_scheme == ApplicationScheme.proportional
 
 
 def test_timeout() -> None:

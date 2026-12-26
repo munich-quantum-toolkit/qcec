@@ -438,6 +438,9 @@ template <class DDType>
 void DDEquivalenceChecker<DDType>::initializeApplicationScheme(
     const ApplicationSchemeType scheme) {
   switch (scheme) {
+  case ApplicationSchemeType::Frontier:
+    throw std::invalid_argument(
+        "The frontier application scheme requires the alternating checker.");
   case ApplicationSchemeType::Sequential:
     applicationScheme = std::make_unique<SequentialApplicationScheme<DDType>>(
         taskManager1, taskManager2);

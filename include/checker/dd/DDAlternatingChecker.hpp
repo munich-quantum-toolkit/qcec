@@ -42,6 +42,7 @@ private:
   dd::MatrixDD functionality{};
 
   void initialize() override;
+  void applyBlocks();
   void execute() override;
   void finish() override;
   void postprocess() override;

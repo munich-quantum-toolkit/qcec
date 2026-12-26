@@ -63,6 +63,10 @@ Referred to as *"compilation_flow"* in :cite:p:`burgholzer2020verifyingResultsIB
              R"pb(Alias for :attr:`~ApplicationScheme.gate_cost`.)pb")
 
       .value(
+          "frontier", ApplicationSchemeType::Frontier,
+          R"pb(Groups gates that are next on every qubit they touch. This is the default for the alternating checker.)pb")
+
+      .value(
           "proportional", ApplicationSchemeType::Proportional,
           R"pb(Alternates between applications from the first and the second circuit, but applies the gates in proportion to the number of gates in each circuit.)pb");
 }

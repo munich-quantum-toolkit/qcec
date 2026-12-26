@@ -88,6 +88,17 @@ the identity. Given that a suitable order of execution can be determined, an
 efficient representation can be maintained throughout the entire verification
 process.
 
+The alternating checker uses the frontier scheme by default. The frontier
+contains the gates that are next on every qubit they touch. The checker groups
+ready gates on up to three shared qubits so that a gate and its decomposition
+can cancel even when unrelated gates appear between them. For full unitaries
+with matching input and output mappings, it first cancels matching gates from
+the outputs. Only the alternating checker supports this scheme.
+
+To use the proportional scheme, import `ApplicationScheme` from
+`mqt.qcec.pyqcec` and pass `alternating_scheme=ApplicationScheme.proportional`
+to `verify`.
+
 For further information on this method, see {cite:p}`burgholzer2021advanced`.
 
 **Most effective for:** proving equivalence of two circuits sharing a common
