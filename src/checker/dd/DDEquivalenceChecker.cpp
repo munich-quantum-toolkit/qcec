@@ -19,19 +19,138 @@
 #include "checker/dd/applicationscheme/OneToOneApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/ProportionalApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/SequentialApplicationScheme.hpp"
+#include "dd/ComplexNumbers.hpp"
 #include "dd/MatrixComparison.hpp"
 #include "dd/Node.hpp"
 #include "ir/Definitions.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <optional>
 #include <stdexcept>
+#include <unordered_map>
 #include <vector>
 
 namespace ec {
+
+namespace {
+using Matrix = dd::MatrixDD;
+
+// Insert a label bit next to each measured wire. In block y, keep exactly
+// the rows with outcome y. Skipped matrix levels represent identities.
+Matrix tagOutputs(dd::Package& package, const Matrix& root,
+                  const std::vector<bool>& measured, const std::size_t labels) {
+  std::vector<std::unordered_map<const dd::mNode*, Matrix>> cache(
+      measured.size());
+  const auto zero = Matrix::zero();
+  const auto tag = [&](const auto& self, const Matrix& edge,
+                       const std::size_t width,
+                       const std::size_t levels) -> Matrix {
+    if (width == 0 || edge.w.exactlyZero()) {
+      return edge;
+    }
+    const auto q = width - 1;
+    auto& entries = cache[q];
+    auto [it, inserted] = entries.try_emplace(edge.p);
+    if (inserted) {
+      const auto level = static_cast<dd::Qubit>(levels - 1 - measured[q]);
+      std::array<Matrix, 4> children{};
+      if (edge.isTerminal() || edge.p->v < q) {
+        const auto child =
+            self(self, Matrix{edge.p, dd::Complex::one()}, q, level);
+        children = {child, zero, zero, child};
+      } else {
+        for (std::size_t i = 0; i < children.size(); ++i) {
+          children[i] = self(self, edge.p->e[i], q, level);
+        }
+      }
+      if (measured[q]) {
+        const auto low = package.makeDDNode(
+            level, std::array{children[0], children[1], zero, zero});
+        const auto high = package.makeDDNode(
+            level, std::array{zero, zero, children[2], children[3]});
+        it->second = package.makeDDNode(static_cast<dd::Qubit>(level + 1),
+                                        std::array{low, zero, zero, high});
+      } else {
+        it->second = package.makeDDNode(level, children);
+      }
+    }
+    const auto& result = it->second;
+    return {result.p, package.cn.lookup(result.w * edge.w)};
+  };
+  return tag(tag, root, measured.size(), measured.size() + labels);
+}
+
+// Squared Frobenius norm divided by the matrix dimension. Each skipped
+// identity level doubles both quantities and needs no explicit contribution.
+long double squaredNorm(const Matrix& root) {
+  std::unordered_map<const dd::mNode*, long double> cache;
+  const auto norm = [&](const auto& self, const Matrix& edge) -> long double {
+    const auto weight = dd::ComplexNumbers::mag2(edge.w);
+    if (edge.isTerminal()) {
+      return weight;
+    }
+    auto [it, inserted] = cache.try_emplace(edge.p);
+    auto& sum = it->second;
+    if (inserted) {
+      for (const auto& child : edge.p->e) {
+        sum += self(self, child) / 2;
+      }
+    }
+    return weight * sum;
+  };
+  return norm(norm, root);
+}
+
+EquivalenceCriterion compareEffects(dd::Package& package,
+                                    const qc::QuantumComputation& qc1,
+                                    const qc::QuantumComputation& qc2,
+                                    const Matrix& e, const Matrix& f,
+                                    const double tolerance) {
+  if (e == f) {
+    return EquivalenceCriterion::Equivalent;
+  }
+  const auto nqubits = qc1.getNqubits();
+  std::vector<bool> measured(nqubits);
+  for (qc::Qubit q = 0; q < nqubits; ++q) {
+    measured[q] =
+        !qc1.logicalQubitIsGarbage(q) || !qc2.logicalQubitIsGarbage(q);
+  }
+  const auto labels =
+      static_cast<std::size_t>(std::ranges::count(measured, true));
+  if (nqubits + labels > dd::Package::MAX_POSSIBLE_QUBITS) {
+    return EquivalenceCriterion::NoInformation;
+  }
+  package.resize(nqubits + labels);
+  // The Gram matrix stores A† P_y A for every outcome y, including
+  // interference between distinct allowed input columns.
+  const auto effects = [&](const Matrix& matrix) {
+    const auto tagged = tagOutputs(package, matrix, measured, labels);
+    return package.multiply(package.conjugateTranspose(tagged), tagged);
+  };
+  const auto left = effects(e);
+  auto right = effects(f);
+  if (left.w.exactlyZero() || right.w.exactlyZero()) {
+    return EquivalenceCriterion::NoInformation;
+  }
+  right.w = dd::ComplexNumbers::neg(right.w);
+  // Normalize by twice the number of free input columns.
+  const auto difference = package.add(left, right);
+  const auto distance =
+      std::ldexp(squaredNorm(difference),
+                 static_cast<int>(labels + qc1.getNancillae()) - 1);
+  if (!std::isfinite(distance) ||
+      (distance == 0 && !difference.w.exactlyZero())) {
+    return EquivalenceCriterion::NoInformation;
+  }
+  return distance <= tolerance * tolerance
+             ? EquivalenceCriterion::Equivalent
+             : EquivalenceCriterion::NotEquivalent;
+}
+} // namespace
 
 template <class DDType>
 EquivalenceCriterion DDEquivalenceChecker<DDType>::equals(const DDType& e,
@@ -43,6 +162,11 @@ EquivalenceCriterion DDEquivalenceChecker<DDType>::equals(const DDType& e,
   }
 
   if constexpr (std::is_same_v<DDType, dd::MatrixDD>) {
+    if (hasAncillaryInputs() &&
+        configuration.functionality.checkPartialEquivalence) {
+      return compareEffects(*dd, *qc1, *qc2, e, f,
+                            configuration.functionality.traceThreshold);
+    }
     if (!hasAncillaryInputs()) {
       if (e.p == f.p && e.w.r == f.w.r && e.w.i == f.w.i) {
         return EquivalenceCriterion::Equivalent;
@@ -285,16 +409,10 @@ void DDEquivalenceChecker<DDType>::postprocessTask(TaskManager<DDType>& task) {
   if (isDone()) {
     return;
   }
-  // sum up the contributions of garbage qubits if we want to check for partial
-  // equivalence
-  if (configuration.functionality.checkPartialEquivalence) {
-    if constexpr (std::is_same_v<DDType, dd::MatrixDD>) {
-      // Preserve input coherences for the relative-unitary comparison.
-      if (!hasAncillaryInputs()) {
-        return;
-      }
+  if constexpr (std::is_same_v<DDType, dd::VectorDD>) {
+    if (configuration.functionality.checkPartialEquivalence) {
+      task.reduceGarbage();
     }
-    task.reduceGarbage();
   }
 }
 
