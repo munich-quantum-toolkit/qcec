@@ -154,6 +154,16 @@ def test_equivalent_rotation_gate_fuse(
     assert result.equivalence == EquivalenceCriterion.equivalent
 
 
+def test_small_controlled_rotation_coefficients() -> None:
+    """Halving a symbolic angle must preserve small differences."""
+    lhs = QuantumCircuit(2)
+    rhs = QuantumCircuit(2)
+    lhs.crx(1e-9 * alpha, 0, 1)
+    rhs.crx(2e-9 * alpha, 0, 1)
+    assert not verify(lhs, rhs, method="zx").considered_equivalent()
+    assert verify(lhs, lhs, method="zx").equivalence == EquivalenceCriterion.equivalent
+
+
 def test_non_equivalent_rotation_gate_fuse(
     rotation_gate_fuse_lhs: QuantumCircuit, rotation_gate_fuse_rhs_incorrect: QuantumCircuit
 ) -> None:

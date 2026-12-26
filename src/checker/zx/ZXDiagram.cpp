@@ -392,7 +392,7 @@ void ZXDiagram::removeDisconnectedSpiders() {
 }
 
 void ZXDiagram::addGlobalPhase(const PiExpression& phase) {
-  globalPhase += phase;
+  globalPhase = addPhases(globalPhase, phase);
 }
 
 gf2Mat ZXDiagram::getAdjMat() const {

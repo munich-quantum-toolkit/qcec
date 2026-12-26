@@ -11,6 +11,7 @@
 #include "checker/zx/FunctionalityConstruction.hpp"
 
 #include "checker/zx/Rational.hpp"
+#include "checker/zx/Utils.hpp"
 #include "checker/zx/ZXDefinitions.hpp"
 #include "checker/zx/ZXDiagram.hpp"
 #include "ir/Permutation.hpp"
@@ -528,7 +529,7 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     const auto rotationPhase = [&] {
       const auto half = halfPhase();
       diag.addGlobalPhase(-half);
-      return half + half;
+      return addPhases(half, half);
     };
     // single qubit gates
     const auto target = static_cast<Qubit>(p.at(op->getTargets().front()));
