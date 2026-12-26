@@ -16,9 +16,11 @@
 #include "applicationscheme/ApplicationScheme.hpp"
 #include "checker/EquivalenceChecker.hpp"
 #include "dd/DDpackageConfig.hpp"
+#include "dd/Node.hpp"
 #include "dd/Package.hpp"
 #include "ir/QuantumComputation.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <nlohmann/json_fwd.hpp>
@@ -45,6 +47,12 @@ protected:
   TaskManager<DDType> taskManager2;
 
   std::unique_ptr<ApplicationScheme<DDType>> applicationScheme;
+
+  /// Identity scaled by the circuit phase before applying its gates.
+  [[nodiscard]] dd::MatrixDD initialMatrix(const double phase) const {
+    return dd::MatrixDD::terminal(
+        dd->cn.lookup(std::cos(phase), std::sin(phase)));
+  }
 
   void initializeApplicationScheme(ApplicationSchemeType scheme);
 

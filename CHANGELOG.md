@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Account for circuit global phases and correct the ZX phase of Y ([#1205])
+  ([**@burgholzer**])
 - 🐛 Correct the R axis, XX±YY signs, and global phase in the ZX checker
   ([#1198]) ([**@burgholzer**])
 - 🐛 Preserve the angle of XXplusYY and XXminusYY gates in the ZX checker
@@ -402,6 +404,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1205]: https://github.com/munich-quantum-toolkit/qcec/pull/1205
 [#1198]: https://github.com/munich-quantum-toolkit/qcec/pull/1198
 [#1197]: https://github.com/munich-quantum-toolkit/qcec/pull/1197
 [#1191]: https://github.com/munich-quantum-toolkit/qcec/pull/1191

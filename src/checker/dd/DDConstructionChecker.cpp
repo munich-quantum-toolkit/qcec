@@ -16,7 +16,6 @@
 #include "checker/dd/TaskManager.hpp"
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "dd/Node.hpp"
-#include "dd/Package.hpp"
 #include "ir/QuantumComputation.hpp"
 
 #include <nlohmann/json.hpp>
@@ -47,8 +46,8 @@ void ec::DDConstructionChecker::json(nlohmann::basic_json<>& j) const {
 void ec::DDConstructionChecker::initializeTask(
     TaskManager<dd::MatrixDD>& taskManager) {
   DDEquivalenceChecker::initializeTask(taskManager);
-  const auto initial = dd::Package::makeIdent();
-  taskManager.setInternalState(initial);
+  taskManager.setInternalState(
+      initialMatrix(taskManager.getCircuit()->getGlobalPhase()));
   taskManager.incRef();
   taskManager.reduceAncillae();
 }
