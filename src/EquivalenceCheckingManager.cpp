@@ -38,7 +38,6 @@
 #include <mutex>
 #include <nlohmann/json.hpp>
 #include <optional>
-#include <ranges>
 #include <set>
 #include <stdexcept>
 #include <thread>
@@ -131,12 +130,31 @@ void normalizeMeasurementOutputs(qc::QuantumComputation& first,
   }
 }
 
-// Decrement logical qubit indices in the layout that exceed logicalQubitIndex
-void decrementLogicalQubitsInLayoutAboveIndex(
-    qc::Permutation& layout, const qc::Qubit logicalQubitIndex) {
-  for (auto& [physical, logical] : layout) {
-    if (logical > logicalQubitIndex) {
-      --logical;
+[[nodiscard]] bool canRemoveIdleQubit(const qc::QuantumComputation& circuit,
+                                      const qc::Qubit q) {
+  if (!circuit.isIdleQubit(q)) {
+    return false;
+  }
+  // An idle wire must map to itself or be absent from both sides of the output
+  // map.
+  const auto& outputs = circuit.outputPermutation;
+  if (const auto it = outputs.find(q); it != outputs.end()) {
+    return it->second == q;
+  }
+  return std::ranges::none_of(
+      outputs, [q](const auto& entry) { return entry.second == q; });
+}
+
+void removeIdleQubit(qc::QuantumComputation& circuit, const qc::Qubit q) {
+  circuit.removeQubit(q);
+  if (q == circuit.getNqubits()) {
+    return;
+  }
+  for (auto* layout : {&circuit.initialLayout, &circuit.outputPermutation}) {
+    for (auto& [physical, logical] : *layout) {
+      if (logical > q) {
+        --logical;
+      }
     }
   }
 }
@@ -218,132 +236,20 @@ void materializeRelativePermutation(qc::QuantumComputation& qc1,
 void EquivalenceCheckingManager::stripIdleQubits() {
   auto& largerCircuit = qc1.getNqubits() > qc2.getNqubits() ? qc1 : qc2;
   auto& smallerCircuit = qc1.getNqubits() > qc2.getNqubits() ? qc2 : qc1;
-  auto qubitDifference =
-      largerCircuit.getNqubits() - smallerCircuit.getNqubits();
-  auto largerCircuitLayoutCopy = largerCircuit.initialLayout;
-
-  // Iterate over the initialLayout of largerCircuit and remove an idle logical
-  // qubit together with the physical qubit it is mapped to
-  for (const auto& physicalQubitIt :
-       std::ranges::reverse_view(largerCircuitLayoutCopy)) {
-    const auto physicalQubitIndex = physicalQubitIt.first;
-
-    if (!largerCircuit.isIdleQubit(physicalQubitIndex)) {
+  // Elision aligns both input layouts. Removing high indices first keeps
+  // physical and logical indices equal for the remaining candidates.
+  for (auto i = largerCircuit.getNqubits(); i > 0; --i) {
+    const auto q = static_cast<qc::Qubit>(i - 1);
+    if (!canRemoveIdleQubit(largerCircuit, q)) {
       continue;
     }
-
-    const auto logicalQubitIndex =
-        largerCircuit.initialLayout.at(physicalQubitIndex);
-
-    bool removedFromSmallerCircuit = false;
-
-    // Remove idle logical qubit present exclusively in largerCircuit
-    if (qubitDifference > 0 &&
-        ((smallerCircuit.getNqubits() == 0) ||
-         logicalQubitIndex > smallerCircuit.initialLayout.maxValue())) {
-      const bool physicalUsedInOutputPermutation =
-          largerCircuit.outputPermutation.find(physicalQubitIndex) !=
-          largerCircuit.outputPermutation.end();
-      const bool logicalUsedInOutputPermutation =
-          std::ranges::any_of(largerCircuit.outputPermutation,
-                              [logicalQubitIndex](const auto& pair) {
-                                return pair.second == logicalQubitIndex;
-                              });
-
-      // a qubit can only be removed if it is not used in the output permutation
-      // or if it is used in the output permutation and the logical qubit index
-      // matches the logical qubit index in the output permutation for the
-      // physical qubit index in question, which indicates that nothing has
-      // happened to the qubit in the larger circuit.
-      const bool safeToRemoveInLargerCircuit =
-          (!physicalUsedInOutputPermutation &&
-           !logicalUsedInOutputPermutation) ||
-          (physicalUsedInOutputPermutation &&
-           largerCircuit.outputPermutation.at(physicalQubitIndex) ==
-               logicalQubitIndex);
-      if (!safeToRemoveInLargerCircuit) {
+    if (q < smallerCircuit.getNqubits()) {
+      if (!canRemoveIdleQubit(smallerCircuit, q)) {
         continue;
       }
-      largerCircuit.removeQubit(logicalQubitIndex);
-      --qubitDifference;
-
-    } else {
-      // Remove logical qubit that is idle in both circuits
-
-      // find the corresponding logical qubit in the smaller circuit
-      const auto it = std::ranges::find_if(
-          smallerCircuit.initialLayout, [logicalQubitIndex](const auto& pair) {
-            return pair.second == logicalQubitIndex;
-          });
-      // the logical qubit has to be present in the smaller circuit, otherwise
-      // this would indicate a bug in the circuit IO initialization.
-      assert(it != smallerCircuit.initialLayout.end());
-      const auto physicalSmaller = it->first;
-
-      // if the qubit is not idle in the second circuit, it cannot be removed
-      // from either circuit.
-      if (!smallerCircuit.isIdleQubit(physicalSmaller)) {
-        continue;
-      }
-
-      const bool physicalLargerUsedInOutputPermutation =
-          (largerCircuit.outputPermutation.find(physicalQubitIndex) !=
-           largerCircuit.outputPermutation.end());
-
-      const bool logicalLargerUsedInOutputPermutation =
-          std::ranges::any_of(largerCircuit.outputPermutation,
-                              [logicalQubitIndex](const auto& pair) {
-                                return pair.second == logicalQubitIndex;
-                              });
-
-      const bool safeToRemoveInLargerCircuit =
-          (!physicalLargerUsedInOutputPermutation &&
-           !logicalLargerUsedInOutputPermutation) ||
-          (physicalLargerUsedInOutputPermutation &&
-           largerCircuit.outputPermutation.at(physicalQubitIndex) ==
-               logicalQubitIndex);
-      if (!safeToRemoveInLargerCircuit) {
-        continue;
-      }
-
-      const bool physicalSmallerUsedInOutputPermutation =
-          (smallerCircuit.outputPermutation.find(physicalSmaller) !=
-           smallerCircuit.outputPermutation.end());
-
-      const bool logicalSmallerUsedInOutputPermutation =
-          std::ranges::any_of(smallerCircuit.outputPermutation,
-                              [logicalQubitIndex](const auto& pair) {
-                                return pair.second == logicalQubitIndex;
-                              });
-
-      const bool safeToRemoveInSmallerCircuit =
-          (!physicalSmallerUsedInOutputPermutation &&
-           !logicalSmallerUsedInOutputPermutation) ||
-          (physicalSmallerUsedInOutputPermutation &&
-           smallerCircuit.outputPermutation.at(physicalSmaller) ==
-               logicalQubitIndex);
-      if (!safeToRemoveInSmallerCircuit) {
-        continue;
-      }
-
-      // only remove the qubit from both circuits if it is safe to do so in both
-      // circuits (i.e., the qubit is not used in the output permutation or if
-      // it is used, the logical qubit index matches the logical qubit index in
-      // the output permutation for the physical qubit index in question).
-      largerCircuit.removeQubit(logicalQubitIndex);
-      smallerCircuit.removeQubit(logicalQubitIndex);
-      removedFromSmallerCircuit = true;
+      removeIdleQubit(smallerCircuit, q);
     }
-    decrementLogicalQubitsInLayoutAboveIndex(largerCircuit.initialLayout,
-                                             logicalQubitIndex);
-    decrementLogicalQubitsInLayoutAboveIndex(largerCircuit.outputPermutation,
-                                             logicalQubitIndex);
-    if (removedFromSmallerCircuit) {
-      decrementLogicalQubitsInLayoutAboveIndex(smallerCircuit.initialLayout,
-                                               logicalQubitIndex);
-      decrementLogicalQubitsInLayoutAboveIndex(smallerCircuit.outputPermutation,
-                                               logicalQubitIndex);
-    }
+    removeIdleQubit(largerCircuit, q);
   }
 }
 
@@ -393,6 +299,8 @@ void EquivalenceCheckingManager::setupAncillariesAndGarbage() {
 
 void EquivalenceCheckingManager::runOptimizationPasses() {
   if (qc1.empty() && qc2.empty()) {
+    detail::elidePermutations(qc1);
+    detail::elidePermutations(qc2);
     return;
   }
 
@@ -414,16 +322,12 @@ void EquivalenceCheckingManager::runOptimizationPasses() {
       }
       if (isDynamicCircuit1) {
         detail::eliminateResets(qc1);
-        if (configuration.optimizations.elidePermutations) {
-          detail::elidePermutations(qc1);
-        }
+        detail::elidePermutations(qc1);
         detail::deferMeasurements(qc1);
       }
       if (isDynamicCircuit2) {
         detail::eliminateResets(qc2);
-        if (configuration.optimizations.elidePermutations) {
-          detail::elidePermutations(qc2);
-        }
+        detail::elidePermutations(qc2);
         detail::deferMeasurements(qc2);
       }
     } else {
@@ -437,24 +341,18 @@ void EquivalenceCheckingManager::runOptimizationPasses() {
 
   normalizeMeasurementOutputs(qc1, qc2);
 
-  // then, optionally backpropagate the output permutation
-  if (configuration.optimizations.backpropagateOutputPermutation) {
-    detail::backpropagateOutputPermutation(qc1);
-    detail::backpropagateOutputPermutation(qc2);
-  }
-
-  // Dynamic circuits are already normalized unless backpropagation changed
-  // their input layout.
-  if (configuration.optimizations.elidePermutations) {
-    if (!isDynamicCircuit1 ||
-        configuration.optimizations.backpropagateOutputPermutation) {
-      detail::elidePermutations(qc1);
+  const auto normalize = [this](qc::QuantumComputation& circuit,
+                                const bool dynamic) {
+    if (configuration.optimizations.backpropagateOutputPermutation) {
+      detail::backpropagateOutputPermutation(circuit);
+    } else if (dynamic) {
+      // Measurement deferral already uses logical qubits.
+      return;
     }
-    if (!isDynamicCircuit2 ||
-        configuration.optimizations.backpropagateOutputPermutation) {
-      detail::elidePermutations(qc2);
-    }
-  }
+    detail::elidePermutations(circuit);
+  };
+  normalize(qc1, isDynamicCircuit1);
+  normalize(qc2, isDynamicCircuit2);
 
   // fuse consecutive single qubit gates into compound operations (includes some
   // simple cancellation rules).

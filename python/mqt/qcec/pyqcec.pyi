@@ -272,15 +272,6 @@ class Configuration:
 
         @backpropagate_output_permutation.setter
         def backpropagate_output_permutation(self, arg: bool, /) -> None: ...
-        @property
-        def elide_permutations(self) -> bool:
-            """Elide permutations from the circuit by permuting the qubits in the circuit and eliminating SWAP gates from the circuits.
-
-            Defaults to :code:`True` as this typically boosts performance.
-            """
-
-        @elide_permutations.setter
-        def elide_permutations(self, arg: bool, /) -> None: ...
 
     class Application:
         """Options describing the :class:`.ApplicationScheme` used for the individual equivalence checkers."""

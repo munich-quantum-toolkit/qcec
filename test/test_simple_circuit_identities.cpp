@@ -40,7 +40,6 @@ protected:
     config.optimizations.reconstructSWAPs = false;
     config.optimizations.fuseSingleQubitGates = false;
     config.optimizations.reorderOperations = false;
-    config.optimizations.elidePermutations = false;
     EXPECT_NO_THROW(ecm = std::make_unique<ec::EquivalenceCheckingManager>(
                         qcOriginal, qcAlternative, config););
   }

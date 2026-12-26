@@ -202,13 +202,10 @@ TEST_F(EqualityTest, AlternatingTracksSwapsBeforeCancellingGates) {
   qc2 = qc::QuantumComputation(2);
   qc2.x(0);
 
-  config.execution.runAlternatingChecker = true;
   config.application.alternatingScheme =
       ec::ApplicationSchemeType::Proportional;
-  config.optimizations.elidePermutations = false;
-  ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
-  ecm.run();
-  EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+  ec::DDAlternatingChecker checker(qc1, qc2, config);
+  EXPECT_EQ(checker.run(), ec::EquivalenceCriterion::NotEquivalent);
 }
 
 TEST_F(EqualityTest, GlobalPhase) {
@@ -644,8 +641,8 @@ TEST_F(EqualityTest, EqualDueToNoSeparateIdleQubitStripping) {
   // removed individually
   qc1 = qc::QuantumComputation(3, 1);
   qc1.h(0);
-  qc1.swap(1, 2);
-  qc1.swap(1, 2);
+  qc1.cswap(0, 1, 2);
+  qc1.cswap(0, 1, 2);
   qc1.measure(0, 0);
   qc1.setLogicalQubitGarbage(1);
   qc1.setLogicalQubitGarbage(2);
@@ -659,9 +656,9 @@ TEST_F(EqualityTest, EqualDueToNoSeparateIdleQubitStripping) {
   qc2.initializeIOMapping();
 
   config.execution.runConstructionChecker = true;
-  config.optimizations.elidePermutations = false;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
+  EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::Equivalent);
   const auto& circ1 = ecm.getFirstCircuit();
   const auto& circ2 = ecm.getSecondCircuit();
   EXPECT_EQ(circ1.getNqubits(), qc1.getNqubits());
@@ -693,8 +690,6 @@ TEST_F(EqualityTest,
   qc2.initializeIOMapping();
 
   config.execution.runConstructionChecker = true;
-  // Circuits should be equivalent even if elidePermutations is false
-  config.optimizations.elidePermutations = false;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
   EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::Equivalent);
@@ -749,8 +744,6 @@ TEST_F(EqualityTest, StripIdleQubitLogicalOnlyInOnePhysicalInBothCircuits) {
   qc2.initializeIOMapping();
 
   config.execution.runConstructionChecker = true;
-  // Circuits should be equivalent even if elidePermutations is false
-  config.optimizations.elidePermutations = false;
 
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
@@ -773,7 +766,6 @@ TEST_F(EqualityTest, StripIdleQubitOutputPermutationDifferent) {
   qc2.initializeIOMapping();
 
   config.execution.runConstructionChecker = true;
-  config.optimizations.elidePermutations = true;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
   EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::Equivalent);

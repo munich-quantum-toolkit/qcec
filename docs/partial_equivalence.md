@@ -73,10 +73,10 @@ result = verify(circuit, compiled, check_partial_equivalence=True)
 ```
 
 A circuit may route distinct logical states through one physical measurement
-qubit using unconditional SWAPs. Enable `transform_dynamic_circuit=True` and
-keep `elide_permutations=True` for this case. Keep `reconstruct_swaps=True` if
-SWAPs are decomposed into CX gates. Expand custom gates before checking so the
-CX gates are visible to SWAP reconstruction.
+qubit using unconditional SWAPs. Enable `transform_dynamic_circuit=True` for
+this case. MQT QCEC removes unconditional SWAPs before deferring measurements.
+Keep `reconstruct_swaps=True` if SWAPs are decomposed into CX gates. Expand
+custom gates before checking so the CX gates are visible to SWAP reconstruction.
 
 Each measured logical state must have its own classical destination. Routing a
 measured state is supported; targeting that state with a gate still requires a

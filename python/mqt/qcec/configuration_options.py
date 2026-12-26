@@ -53,7 +53,6 @@ class ConfigurationOptions(TypedDict, total=False):
     check_approximate_equivalence: bool
     # Optimizations
     backpropagate_output_permutation: bool
-    elide_permutations: bool
     fuse_single_qubit_gates: bool
     reconstruct_swaps: bool
     remove_diagonal_gates_before_measure: bool
