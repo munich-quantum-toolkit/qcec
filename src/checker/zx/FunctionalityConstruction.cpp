@@ -592,10 +592,11 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
 
   if (!op->isControlled()) {
     // A Pauli rotation contributes exp(-i theta/2) in addition to the
-    // spider phase. Parse both before either is rounded or reduced.
+    // spider phase. Derive both from the same rational approximation.
     const auto rotationPhase = [&] {
-      diag.addGlobalPhase(-halfPhase());
-      return parseParam(op.get(), 0);
+      const auto half = halfPhase();
+      diag.addGlobalPhase(-half);
+      return half + half;
     };
     // single qubit gates
     const auto target = static_cast<Qubit>(p.at(op->getTargets().front()));

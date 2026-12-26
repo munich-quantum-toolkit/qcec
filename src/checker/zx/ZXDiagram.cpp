@@ -221,6 +221,7 @@ void ZXDiagram::toGraphlike() {
 }
 
 ZXDiagram& ZXDiagram::invert() {
+  globalPhase = -globalPhase;
   const auto h = inputs;
   inputs = outputs;
   outputs = h;
@@ -281,7 +282,7 @@ ZXDiagram& ZXDiagram::concat(const ZXDiagram& rhs) {
     outputs[i] = newVs[rhs.outputs[i]];
   }
 
-  this->addGlobalPhase(-rhs.globalPhase);
+  this->addGlobalPhase(rhs.globalPhase);
   return *this;
 }
 
