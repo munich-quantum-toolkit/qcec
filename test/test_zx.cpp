@@ -312,6 +312,24 @@ TEST_F(ZXTest, GlobalPhase) {
                                                          qcAlternative, config);
   ecm->run();
   EXPECT_EQ(ecm->equivalence(), ec::EquivalenceCriterion::Equivalent);
+
+  qcOriginal = qc::QuantumComputation(1);
+  qcOriginal.ry(0.375, 0);
+  qcAlternative = qc::QuantumComputation(1);
+  qcAlternative.sdg(0);
+  qcAlternative.rx(0.375, 0);
+  qcAlternative.s(0);
+  for (const auto shift : {0., 1e-10, qc::PI_2}) {
+    auto shifted = qcAlternative;
+    shifted.gphase(shift);
+    ecm = std::make_unique<ec::EquivalenceCheckingManager>(qcOriginal, shifted,
+                                                           config);
+    ecm->run();
+    EXPECT_EQ(ecm->equivalence(),
+              shift < config.functionality.traceThreshold
+                  ? ec::EquivalenceCriterion::Equivalent
+                  : ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
+  }
 }
 
 TEST(ZXTestsMisc, IdentityNotHadamard) {

@@ -82,7 +82,9 @@ EquivalenceCriterion ZXEquivalenceChecker::run() {
     equivalence = EquivalenceCriterion::NoInformation;
   } else {
     if (equivalent) {
-      if (miter.globalPhaseIsZero()) {
+      const auto phase = miter.getGlobalPhase();
+      if (phase.isZero() ||
+          (phase.isConstant() && phase.getConst().isClose(0., tolerance))) {
         equivalence = EquivalenceCriterion::Equivalent;
       } else {
         equivalence = EquivalenceCriterion::EquivalentUpToGlobalPhase;
