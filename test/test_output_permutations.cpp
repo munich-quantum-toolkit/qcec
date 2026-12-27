@@ -83,6 +83,7 @@ TEST(ClassicalOutputValidation, NormalizesPartialOutputs) {
     ec::Configuration config;
     config.functionality.checkPartialEquivalence = true;
     const ec::EquivalenceCheckingManager checker(circuit, circuit, config);
+    EXPECT_EQ(checker.getFirstCircuit().size(), 3U);
     EXPECT_EQ(checker.getFirstCircuit().outputPermutation,
               (qc::Permutation{{0, 0}, {1, logical}}));
     EXPECT_EQ(checker.getFirstCircuit().getGarbage(),

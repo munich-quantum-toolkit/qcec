@@ -51,11 +51,11 @@ void addToDag(DAG& dag, std::unique_ptr<Operation>* op) {
   }
 }
 
-template <OpType type, class Container>
+template <OpType... types, class Container>
 void removeOperations(Container& operations) {
   for (auto& op : operations) {
     if (auto* compound = dynamic_cast<CompoundOperation*>(op.get())) {
-      removeOperations<type>(*compound);
+      removeOperations<types...>(*compound);
       if (compound->empty()) {
         op.reset();
       } else if (compound->isConvertibleToSingleOperation()) {
@@ -64,7 +64,7 @@ void removeOperations(Container& operations) {
     }
   }
   const auto removed = std::ranges::remove_if(operations, [](const auto& op) {
-    return op == nullptr || op->getType() == type;
+    return op == nullptr || ((op->getType() == types) || ...);
   });
   operations.erase(removed.begin(), removed.end());
 }
@@ -382,6 +382,10 @@ bool removeDiagonalGate(DAG& dag, DAGReverseIterators& dagIterators, Qubit idx,
   return true;
 }
 } // namespace
+
+void removeFinalMeasurements(QuantumComputation& qc) {
+  removeOperations<I, Measure>(qc);
+}
 
 void removeDiagonalGatesBeforeMeasure(QuantumComputation& qc) {
   auto dag = constructDAG(qc);

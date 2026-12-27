@@ -23,6 +23,8 @@ namespace ec::detail {
 void singleQubitGateFusion(qc::QuantumComputation& qc);
 void swapReconstruction(qc::QuantumComputation& qc);
 void removeDiagonalGatesBeforeMeasure(qc::QuantumComputation& qc);
+/// Remove measurements once the circuit has no mid-circuit measurements.
+void removeFinalMeasurements(qc::QuantumComputation& qc);
 void eliminateResets(qc::QuantumComputation& qc);
 void deferMeasurements(qc::QuantumComputation& qc);
 void backpropagateOutputPermutation(qc::QuantumComputation& qc);
