@@ -32,10 +32,7 @@ bool Configuration::shouldRunChecker(
   if (checker == "alternating") {
     return execution.runAlternatingChecker;
   }
-  if (checker == "zx") {
-    return execution.runZXChecker;
-  }
-  return checker == "hsf" && execution.runHSFChecker;
+  return checker == "zx" && execution.runZXChecker;
 }
 
 bool Configuration::anythingToExecute() const noexcept {
@@ -58,14 +55,12 @@ bool Configuration::onlySingleTask() const noexcept {
 
 bool Configuration::onlyZXCheckerConfigured() const noexcept {
   return !shouldRunChecker("construction") && !shouldRunChecker("simulation") &&
-         !shouldRunChecker("alternating") && shouldRunChecker("zx") &&
-         !shouldRunChecker("hsf");
+         !shouldRunChecker("alternating") && shouldRunChecker("zx");
 }
 
 bool Configuration::onlySimulationCheckerConfigured() const noexcept {
   return !shouldRunChecker("construction") && shouldRunChecker("simulation") &&
-         !shouldRunChecker("alternating") && !shouldRunChecker("zx") &&
-         !shouldRunChecker("hsf");
+         !shouldRunChecker("alternating") && !shouldRunChecker("zx");
 }
 
 nlohmann::basic_json<> Configuration::json() const {
@@ -77,7 +72,6 @@ nlohmann::basic_json<> Configuration::json() const {
   exe["run_construction_checker"] = execution.runConstructionChecker;
   exe["run_alternating_checker"] = execution.runAlternatingChecker;
   exe["run_zx_checker"] = execution.runZXChecker;
-  exe["run_hsf_checker"] = execution.runHSFChecker;
   exe["timeout"] = execution.timeout;
 
   auto& opt = config["optimizations"];

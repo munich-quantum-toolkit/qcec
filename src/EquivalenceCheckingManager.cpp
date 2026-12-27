@@ -503,6 +503,7 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
 
     qc1 = std::move(normalizedQc1);
     qc2 = std::move(normalizedQc2);
+    return;
   }
 
   if (configuration.shouldRunChecker("simulation")) {
@@ -517,22 +518,6 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
     std::clog << "[QCEC] Warning: the ZX checker cannot establish approximate "
                  "non-equivalence and will be disabled.\n";
     configuration.execution.runZXChecker = false;
-  }
-
-  if (!configuration.shouldRunChecker("hsf")) {
-    return;
-  }
-
-  if (configuration.shouldRunChecker("alternating")) {
-    std::clog << "[QCEC] Warning: the HSF checker is an exclusive approximate "
-                 "checker; the alternating checker will be disabled.\n";
-    configuration.execution.runAlternatingChecker = false;
-  }
-
-  if (configuration.shouldRunChecker("construction")) {
-    std::clog << "[QCEC] Warning: the HSF checker is an exclusive approximate "
-                 "checker; the construction checker will be disabled.\n";
-    configuration.execution.runConstructionChecker = false;
   }
 }
 
@@ -559,8 +544,9 @@ void EquivalenceCheckingManager::run() {
     return;
   }
 
-  if (configuration.execution.method == "auto" && qc1.getNqubits() == 0U &&
-      qc2.getNqubits() == 0U) {
+  if ((configuration.execution.method == "auto" ||
+       configuration.execution.method == "hsf") &&
+      qc1.getNqubits() == 0U && qc2.getNqubits() == 0U) {
     results.equivalence = compareGlobalPhases(
         qc1, qc2, configuration.functionality.traceThreshold);
     markDone();

@@ -51,16 +51,14 @@ The optional hybrid Schrödinger--Feynman (HSF) checker computes the same
 projective Hilbert--Schmidt distance by cutting each circuit into two horizontal
 slices. Cross-cut controlled gates are decomposed into sums of tensor products,
 allowing the slices and summands to be evaluated independently, as described in
-{cite:p}`burgholzer2021HybridSchrodingerFeynman`. Enable it with
-`run_hsf_checker=True` in addition to `check_approximate_equivalence=True`.
+{cite:p}`burgholzer2021HybridSchrodingerFeynman`. Enable it with `method="hsf"`
+in addition to `check_approximate_equivalence=True`.
 
-HSF is a standalone alternative to the alternating and construction checkers.
-When it is enabled, MQT QCEC disables those checkers; the simulation and
-ZX-calculus checkers are already disabled by approximate mode. HSF uses up to
-`nthreads` workers. Set `nthreads=1` for one worker. For $k$ cross-cut gates, it
-evaluates $2^k$ summands; although at most 63 decisions can be represented, the
-practical limit is typically much smaller. The checker is therefore intended for
-sufficiently shallow circuits with few cross-cut gates.
+MQT QCEC runs HSF alone. It uses up to `nthreads` workers. Set `nthreads=1` for
+one worker. For $k$ cross-cut gates, it evaluates $2^k$ summands; although at
+most 63 decisions can be represented, the practical limit is typically much
+smaller. The checker is therefore intended for sufficiently shallow circuits
+with few cross-cut gates.
 
 HSF uses `trace_threshold` as its numerical tolerance for the projective
 distance. Within that tolerance, the trace phase distinguishes `equivalent` from
@@ -73,11 +71,12 @@ Normal circuit optimization and layout processing still run before HSF. MQT QCEC
 normalizes initial layouts and cancels common output permutations. Only the
 relative output permutation is materialized: SWAPs within a slice remain SWAPs,
 while those crossing the cut become three CNOTs each and count toward the
-decision limit. Incomplete mappings are rejected. A nontrivial HSF check
-requires at least two qubits after idle-qubit removal and does not support gates
-with targets on both sides of the cut or multiple controls on the control side
-of a cross-cut gate. These are implementation limitations; unsupported circuits
-are rejected instead of falling back to another checker.
+decision limit. Incomplete mappings are rejected. If both circuits reduce to
+zero qubits, MQT QCEC compares their global phases directly. A nontrivial HSF
+check requires at least two qubits after idle-qubit removal and does not support
+gates with targets on both sides of the cut or multiple controls on the control
+side of a cross-cut gate. These are implementation limitations; unsupported
+circuits are rejected instead of falling back to another checker.
 
 +++
 
@@ -109,7 +108,7 @@ from mqt.qcec.pyqcec import Configuration
 config = Configuration()
 config.functionality.check_approximate_equivalence = True
 config.functionality.approximate_checking_threshold = 0.7
-config.execution.run_hsf_checker = True
+config.execution.method = "hsf"
 
 verify(qc_lhs, qc_rhs, configuration=config)
 ```

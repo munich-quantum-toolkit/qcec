@@ -161,19 +161,6 @@ class Configuration:
         @run_zx_checker.setter
         def run_zx_checker(self, arg: bool, /) -> None: ...
         @property
-        def run_hsf_checker(self) -> bool:
-            """Set whether the hybrid Schrödinger--Feynman checker should be executed.
-
-            Defaults to :code:`False`. Enabling it requires :attr:`~.Configuration.Functionality.check_approximate_equivalence` and makes HSF the sole checker.
-
-            HSF uses up to :attr:`~.Configuration.Execution.nthreads` workers.
-
-            See :doc:`/approximate_equivalence_checking` for usage and limitations.
-            """
-
-        @run_hsf_checker.setter
-        def run_hsf_checker(self, arg: bool, /) -> None: ...
-        @property
         def numerical_tolerance(self) -> float:
             """Set the numerical tolerance of the underlying decision diagram package.
 
@@ -342,7 +329,7 @@ class Configuration:
             Approximate checking requires the alternating, construction, or HSF checker.
             The simulation checker is disabled because its state-fidelity threshold does not represent the configured process distance.
             The ZX checker is also disabled because it cannot establish approximate non-equivalence.
-            The HSF checker is an exclusive alternative and disables the alternating and construction checkers when selected.
+            Set :code:`method="hsf"` to run only the hybrid Schrödinger--Feynman checker. See :doc:`/approximate_equivalence_checking` for its requirements.
             Parameterized circuits and partial equivalence are not supported.
             Circuits with ancillary or garbage qubits remaining after preprocessing are also not supported.
 

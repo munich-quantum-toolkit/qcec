@@ -22,11 +22,7 @@ def hsf_configuration(threshold: float = 0.0) -> Configuration:
     """Create a configuration that runs only the HSF checker."""
     config = Configuration()
     config.execution.nthreads = 1
-    config.execution.run_alternating_checker = False
-    config.execution.run_construction_checker = False
-    config.simulation.max_sims = 0
-    config.execution.run_zx_checker = False
-    config.execution.run_hsf_checker = True
+    config.execution.method = "hsf"
     config.functionality.check_approximate_equivalence = True
     config.functionality.approximate_checking_threshold = threshold
     return config
@@ -41,7 +37,7 @@ def test_hsf_configuration() -> None:
 
     result = qcec.verify(circuit, circuit, configuration=config)
 
-    assert config.execution.run_hsf_checker
+    assert config.execution.method == "hsf"
     assert config.execution.nthreads == 1
     assert result.equivalence == EquivalenceCriterion.equivalent
 
@@ -68,15 +64,10 @@ def test_hsf_keyword_arguments() -> None:
     alternative.x(0)
     alternative.ry(pi / 3.0, 0)
     alternative.h(1)
-    config = hsf_configuration()
-    config.execution.run_hsf_checker = False
-    config.functionality.check_approximate_equivalence = False
-
     result = qcec.verify(
         original,
         alternative,
-        configuration=config,
-        run_hsf_checker=True,
+        method="hsf",
         check_approximate_equivalence=True,
         approximate_checking_threshold=0.51,
     )

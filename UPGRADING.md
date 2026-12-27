@@ -6,6 +6,16 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### HSF selection
+
+Replace `run_hsf_checker=True` with `method="hsf"` in Python and
+`config.execution.runHSFChecker = true` with `config.execution.method = "hsf"`
+in C++. Keep approximate equivalence checking enabled. Remove the flag if it was
+false. An explicit method still takes precedence over the checker flags.
+
+MQT QCEC compares the global phases directly when both circuits reduce to zero
+qubits. A nontrivial HSF check still requires at least two qubits.
+
 ### Simulation budget
 
 Replace `run_simulation_checker=False` with `max_sims=0` in Python and
