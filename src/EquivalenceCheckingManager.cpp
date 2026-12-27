@@ -381,14 +381,8 @@ void EquivalenceCheckingManager::runOptimizationPasses() {
   }
 
   if (configuration.optimizations.reorderOperations) {
-    for (auto* circuit : {&qc1, &qc2}) {
-      // A symbolic global phase has no wire in the gate ordering.
-      if (std::ranges::none_of(*circuit, [](const auto& op) {
-            return op->getType() == qc::GPhase && !op->isControlled();
-          })) {
-        circuit->reorderOperations();
-      }
-    }
+    detail::reorderOperations(qc1);
+    detail::reorderOperations(qc2);
   }
 
   // Dynamic circuit handling guarantees that all measurements are final.

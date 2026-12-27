@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Schedule each gate from the dependencies on its wires to speed up operation
+  reordering ([#1222]) ([**@burgholzer**])
 - ⚡ Reduce manager setup time by seeding the simulation generator once
   ([#1218]) ([**@burgholzer**])
 - ⚡ Fuse runs of single-qubit gates in linear time ([#1216])
@@ -442,6 +444,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1222]: https://github.com/munich-quantum-toolkit/qcec/pull/1222
 [#1221]: https://github.com/munich-quantum-toolkit/qcec/pull/1221
 [#1218]: https://github.com/munich-quantum-toolkit/qcec/pull/1218
 [#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217

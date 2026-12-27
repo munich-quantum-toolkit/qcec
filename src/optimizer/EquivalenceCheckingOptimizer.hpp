@@ -25,6 +25,8 @@ void swapReconstruction(qc::QuantumComputation& qc);
 void removeDiagonalGatesBeforeMeasure(qc::QuantumComputation& qc);
 /// Remove measurements once the circuit has no mid-circuit measurements.
 void removeFinalMeasurements(qc::QuantumComputation& qc);
+/// Schedule gates in descending wire order without crossing dependencies.
+void reorderOperations(qc::QuantumComputation& qc);
 void eliminateResets(qc::QuantumComputation& qc);
 void deferMeasurements(qc::QuantumComputation& qc);
 void backpropagateOutputPermutation(qc::QuantumComputation& qc);
