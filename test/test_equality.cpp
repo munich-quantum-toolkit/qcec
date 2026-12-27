@@ -18,12 +18,15 @@
 #include "ir/Definitions.hpp"
 #include "ir/QuantumComputation.hpp"
 #include "ir/operations/Control.hpp"
+#include "ir/operations/OpType.hpp"
+#include "ir/operations/StandardOperation.hpp"
 
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <iostream>
 #include <optional>
 #include <stdexcept>
+#include <vector>
 
 namespace {
 
@@ -223,6 +226,12 @@ TEST_F(EqualityTest, GlobalPhase) {
   ecm.run();
   EXPECT_EQ(ecm.equivalence(),
             ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
+
+  qc1.emplace_back<qc::StandardOperation>(qc::Targets{}, qc::GPhase,
+                                          std::vector{qc::PI});
+  ec::EquivalenceCheckingManager shifted(qc1, qc2, config);
+  shifted.run();
+  EXPECT_EQ(shifted.equivalence(), ec::EquivalenceCriterion::Equivalent);
 }
 
 /**
