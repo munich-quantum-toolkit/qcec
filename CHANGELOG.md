@@ -29,6 +29,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Preserve explicit global phase gates during preprocessing and ZX conversion
+  ([#1211]) ([**@burgholzer**])
 - 🐛 Respect tracked swaps when cancelling gates in the alternating checker
   ([#1208]) ([**@burgholzer**])
 - 🐛 Preserve interference in partial checks with ancillary inputs ([#1203])
@@ -433,6 +435,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217
 [#1215]: https://github.com/munich-quantum-toolkit/qcec/pull/1215
 [#1213]: https://github.com/munich-quantum-toolkit/qcec/pull/1213
+[#1211]: https://github.com/munich-quantum-toolkit/qcec/pull/1211
 [#1210]: https://github.com/munich-quantum-toolkit/qcec/pull/1210
 [#1209]: https://github.com/munich-quantum-toolkit/qcec/pull/1209
 [#1208]: https://github.com/munich-quantum-toolkit/qcec/pull/1208

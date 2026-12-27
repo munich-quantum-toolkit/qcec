@@ -228,6 +228,9 @@ def test_circuit_global_phase(method: str) -> None:
         verify(circuit, shifted, configuration=config).equivalence == EquivalenceCriterion.equivalent_up_to_global_phase
     )
 
+    qasm = 'OPENQASM 3.0; include "stdgates.inc"; qubit q; h q; gphase(0.375);'
+    assert verify(qasm, shifted, configuration=config).equivalence == EquivalenceCriterion.equivalent
+
     # P(theta) = exp(i theta/2) RZ(theta).
     circuit.p(0.75, 0)
     shifted.rz(0.75, 0)

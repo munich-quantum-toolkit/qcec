@@ -15,9 +15,12 @@
 #include "ir/QuantumComputation.hpp"
 #include "ir/operations/Control.hpp"
 #include "ir/operations/Expression.hpp"
+#include "ir/operations/OpType.hpp"
+#include "ir/operations/SymbolicOperation.hpp"
 
 #include <gtest/gtest.h>
 #include <stdexcept>
+#include <vector>
 
 using namespace qc;
 using namespace sym;
@@ -50,6 +53,15 @@ TEST_F(SymbolicTest, SymbolicEqu) {
   ecm.run();
 
   EXPECT_TRUE(ecm.getResults().consideredEquivalent());
+}
+
+TEST_F(SymbolicTest, GlobalPhaseWithoutTargets) {
+  symQc1.emplace_back<SymbolicOperation>(Targets{}, GPhase,
+                                         std::vector<SymbolOrNumber>{xMonom});
+  auto ecm = ec::EquivalenceCheckingManager(symQc1, symQc2);
+  ecm.run();
+  EXPECT_EQ(ecm.equivalence(),
+            ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
 }
 
 TEST_F(SymbolicTest, SymbolicNonEqu) {

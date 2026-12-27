@@ -524,6 +524,10 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
   const auto halfPhase = [&] { return parseParam(*op, 0, 0.5); };
 
   if (!op->isControlled()) {
+    if (op->getType() == qc::OpType::GPhase) {
+      diag.addGlobalPhase(parseParam(*op, 0));
+      return it + 1;
+    }
     // A Pauli rotation contributes exp(-i theta/2) in addition to the
     // spider phase. Derive both from the same rational approximation.
     const auto rotationPhase = [&] {
@@ -534,11 +538,6 @@ FunctionalityConstruction::parseOp(ZXDiagram& diag, op_it it, op_it end,
     // single qubit gates
     const auto target = static_cast<Qubit>(p.at(op->getTargets().front()));
     switch (op->getType()) {
-    case qc::OpType::GPhase: {
-      const auto& param = parseParam(*op, 0);
-      diag.addGlobalPhase(param);
-      break;
-    }
     case qc::OpType::Z:
       addZSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
       break;

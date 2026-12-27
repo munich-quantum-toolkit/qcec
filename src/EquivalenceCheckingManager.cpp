@@ -60,6 +60,19 @@ EquivalenceCriterion compareGlobalPhases(const qc::QuantumComputation& qc1,
              : EquivalenceCriterion::EquivalentUpToGlobalPhase;
 }
 
+void flattenCircuit(qc::QuantumComputation& circuit) {
+  circuit.flattenOperations();
+  const auto removed = std::ranges::remove_if(circuit, [&](const auto& op) {
+    if (op->getType() == qc::GPhase && !op->isControlled() &&
+        !op->isSymbolicOperation()) {
+      circuit.gphase(std::remainder(op->getParameter().at(0), 2 * qc::PI));
+      return true;
+    }
+    return op->getType() == qc::Barrier;
+  });
+  circuit.erase(removed.begin(), removed.end());
+}
+
 void normalizeMeasurementOutputs(qc::QuantumComputation& first,
                                  qc::QuantumComputation& second) {
   const auto needsNormalization = [](const qc::QuantumComputation& circuit) {
@@ -368,8 +381,14 @@ void EquivalenceCheckingManager::runOptimizationPasses() {
   }
 
   if (configuration.optimizations.reorderOperations) {
-    qc1.reorderOperations();
-    qc2.reorderOperations();
+    for (auto* circuit : {&qc1, &qc2}) {
+      // A symbolic global phase has no wire in the gate ordering.
+      if (std::ranges::none_of(*circuit, [](const auto& op) {
+            return op->getType() == qc::GPhase && !op->isControlled();
+          })) {
+        circuit->reorderOperations();
+      }
+    }
   }
 
   // remove final measurements from both circuits so that the underlying
@@ -546,7 +565,8 @@ void EquivalenceCheckingManager::run() {
 
   if ((configuration.execution.method == "auto" ||
        configuration.execution.method == "hsf") &&
-      qc1.getNqubits() == 0U && qc2.getNqubits() == 0U) {
+      qc1.getNqubits() == 0U && qc2.getNqubits() == 0U && qc1.empty() &&
+      qc2.empty()) {
     results.equivalence = compareGlobalPhases(
         qc1, qc2, configuration.functionality.traceThreshold);
     markDone();
@@ -599,10 +619,8 @@ EquivalenceCheckingManager::EquivalenceCheckingManager(
   // set numeric tolerance used throughout the check
   dd::ComplexNumbers::setTolerance(configuration.execution.numericalTolerance);
 
-  qc1.flattenOperations();
-  qc2.flattenOperations();
-  detail::removeBarriers(qc1);
-  detail::removeBarriers(qc2);
+  flattenCircuit(qc1);
+  flattenCircuit(qc2);
 
   runOptimizationPasses();
 
