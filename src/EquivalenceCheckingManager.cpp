@@ -391,10 +391,9 @@ void EquivalenceCheckingManager::runOptimizationPasses() {
     }
   }
 
-  // remove final measurements from both circuits so that the underlying
-  // functionality should be unitary
-  qc1.removeFinalMeasurements();
-  qc2.removeFinalMeasurements();
+  // Dynamic circuit handling guarantees that all measurements are final.
+  detail::removeFinalMeasurements(qc1);
+  detail::removeFinalMeasurements(qc2);
 }
 
 void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {

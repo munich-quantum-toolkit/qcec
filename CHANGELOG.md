@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Speed up preprocessing by removing final measurements in a single pass
+  ([#1214]) ([**@burgholzer**])
 - ✨ Use the frontier scheme by default in the alternating checker ([#1209])
   ([**@burgholzer**])
 
@@ -436,6 +438,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 [#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217
 [#1215]: https://github.com/munich-quantum-toolkit/qcec/pull/1215
+[#1214]: https://github.com/munich-quantum-toolkit/qcec/pull/1214
 [#1213]: https://github.com/munich-quantum-toolkit/qcec/pull/1213
 [#1212]: https://github.com/munich-quantum-toolkit/qcec/pull/1212
 [#1211]: https://github.com/munich-quantum-toolkit/qcec/pull/1211
