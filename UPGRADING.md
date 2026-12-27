@@ -6,6 +6,14 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Worker count
+
+Replace `parallel=False` with `nthreads=1` in Python and
+`config.execution.parallel = false` with `config.execution.nthreads = 1` in C++.
+This also limits the HSF checker to one worker. If you enabled parallel
+execution, remove the `parallel` setting and keep your thread count. Update
+saved configurations in the same way.
+
 ### Alternating checker
 
 MQT QCEC now uses the frontier scheme by default for the alternating checker. To

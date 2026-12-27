@@ -105,14 +105,8 @@ class Configuration:
         @method.setter
         def method(self, arg: str, /) -> None: ...
         @property
-        def parallel(self) -> bool:
-            """Set whether execution should happen in parallel. Defaults to :code:`True`."""
-
-        @parallel.setter
-        def parallel(self, arg: bool, /) -> None: ...
-        @property
         def nthreads(self) -> int:
-            """Set the maximum number of threads to use. Defaults to the maximum number of available threads reported by the OS."""
+            """Set the maximum number of workers. Use 1 for sequential execution. The default is the hardware concurrency, with a minimum of 2."""
 
         @nthreads.setter
         def nthreads(self, arg: int, /) -> None: ...
@@ -181,7 +175,7 @@ class Configuration:
 
             Defaults to :code:`False`. Enabling it requires :attr:`~.Configuration.Functionality.check_approximate_equivalence` and makes HSF the sole checker.
 
-            The :attr:`~.Configuration.Execution.parallel` option controls HSF's internal parallelism. When it is :code:`False`, HSF uses one worker; when it is :code:`True`, HSF uses up to :attr:`~.Configuration.Execution.nthreads` workers.
+            HSF uses up to :attr:`~.Configuration.Execution.nthreads` workers.
 
             See :doc:`/approximate_equivalence_checking` for usage and limitations.
             """

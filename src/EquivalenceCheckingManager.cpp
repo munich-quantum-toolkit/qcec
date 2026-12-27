@@ -570,8 +570,7 @@ void EquivalenceCheckingManager::run() {
   }
 
   if (qc1.isVariableFree() && qc2.isVariableFree()) {
-    if (!configuration.execution.parallel ||
-        configuration.execution.nthreads <= 1 ||
+    if (configuration.execution.nthreads <= 1 ||
         configuration.onlySingleTask()) {
       checkSequential();
     } else {

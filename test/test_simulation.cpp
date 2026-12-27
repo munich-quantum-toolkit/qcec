@@ -30,7 +30,7 @@ protected:
     config.execution.runConstructionChecker = false;
     config.execution.runSimulationChecker = true;
     config.execution.runZXChecker = false;
-    config.execution.parallel = false;
+    config.execution.nthreads = 1U;
 
     config.simulation.maxSims = 8U;
     config.simulation.seed = 12345U;
@@ -118,7 +118,7 @@ TEST_F(SimulationTest, GlobalStimuli) {
 }
 
 TEST_F(SimulationTest, ClassicalStimuliParallel) {
-  config.execution.parallel = true;
+  config.execution.nthreads = 2U;
   qcOriginal = qasm3::Importer::importf("./circuits/test/test_original.qasm");
   qcAlternative =
       qasm3::Importer::importf("./circuits/test/test_alternative.qasm");
@@ -140,7 +140,7 @@ TEST_F(SimulationTest, ClassicalStimuliParallel) {
 }
 
 TEST_F(SimulationTest, LocalStimuliParallel) {
-  config.execution.parallel = true;
+  config.execution.nthreads = 2U;
   qcOriginal = qasm3::Importer::importf("./circuits/test/test_original.qasm");
   qcAlternative =
       qasm3::Importer::importf("./circuits/test/test_alternative.qasm");
@@ -162,7 +162,7 @@ TEST_F(SimulationTest, LocalStimuliParallel) {
 }
 
 TEST_F(SimulationTest, GlobalStimuliParallel) {
-  config.execution.parallel = true;
+  config.execution.nthreads = 2U;
   qcOriginal = qasm3::Importer::importf("./circuits/test/test_original.qasm");
   qcAlternative =
       qasm3::Importer::importf("./circuits/test/test_alternative.qasm");

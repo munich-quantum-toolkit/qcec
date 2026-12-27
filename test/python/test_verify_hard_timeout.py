@@ -39,7 +39,7 @@ def test_verify_with_hard_timeout(tmp_path: Path) -> None:
         path,
         path,
         deadline=5,
-        parallel=False,
+        nthreads=1,
         run_simulation_checker=False,
         run_zx_checker=False,
         alternating_scheme=ApplicationScheme.one_to_one,

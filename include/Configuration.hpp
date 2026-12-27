@@ -32,7 +32,6 @@ public:
   struct Execution {
     dd::fp numericalTolerance = dd::RealNumber::eps;
 
-    bool parallel = true;
     std::size_t nthreads = std::max(2U, std::thread::hardware_concurrency());
     double timeout = 0.; // in seconds
 

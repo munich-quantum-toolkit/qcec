@@ -131,10 +131,9 @@ TEST_F(NumericalFailureFlowTest, InconclusiveCheckersFinish) {
   first.h(0);
   auto second = qc::QuantumComputation(1);
   second.x(0);
-  for (const auto parallel : {false, true}) {
+  for (const auto nthreads : {1U, 2U}) {
     auto config = ec::Configuration{};
-    config.execution.parallel = parallel;
-    config.execution.nthreads = 2;
+    config.execution.nthreads = nthreads;
     config.execution.timeout = 10.;
     config.execution.numericalTolerance = 0.75;
     config.execution.runConstructionChecker = true;
@@ -206,10 +205,9 @@ TEST_F(NumericalFailureFlowTest, InconclusiveSimulationPreservesZXConflict) {
 TEST_F(NumericalFailureFlowTest, InconclusiveSimulationAllowsZX) {
   auto circuit = qc::QuantumComputation(1);
   circuit.h(0);
-  for (const auto parallel : {false, true}) {
+  for (const auto nthreads : {1U, 2U}) {
     auto config = ec::Configuration{};
-    config.execution.parallel = parallel;
-    config.execution.nthreads = 2;
+    config.execution.nthreads = nthreads;
     config.execution.numericalTolerance = 0.75;
     config.execution.runAlternatingChecker = false;
     config.simulation.maxSims = 1;

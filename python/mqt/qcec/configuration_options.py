@@ -39,7 +39,6 @@ class ConfigurationOptions(TypedDict, total=False):
     method: Literal["auto", "alternating", "construction", "simulation", "zx", "hsf"]
     nthreads: int
     numerical_tolerance: float
-    parallel: bool
     run_alternating_checker: bool
     run_construction_checker: bool
     run_simulation_checker: bool

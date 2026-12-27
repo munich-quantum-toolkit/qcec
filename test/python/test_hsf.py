@@ -21,7 +21,6 @@ from mqt.qcec.pyqcec import Configuration, EquivalenceCriterion
 def hsf_configuration(threshold: float = 0.0) -> Configuration:
     """Create a configuration that runs only the HSF checker."""
     config = Configuration()
-    config.execution.parallel = False
     config.execution.nthreads = 1
     config.execution.run_alternating_checker = False
     config.execution.run_construction_checker = False

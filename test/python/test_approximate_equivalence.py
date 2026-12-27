@@ -35,7 +35,7 @@ def test_configuration_options_accept_approximate_pair(
     """Configure approximate equivalence through a Configuration object."""
     identity, phase = phase_pair
     config = Configuration()
-    config.execution.parallel = False
+    config.execution.nthreads = 1
     config.functionality.check_approximate_equivalence = True
     config.functionality.approximate_checking_threshold = 0.51
 
@@ -54,7 +54,7 @@ def test_keyword_options_reject_pair_beyond_threshold(
     result = qcec.verify(
         identity,
         phase,
-        parallel=False,
+        nthreads=1,
         check_approximate_equivalence=True,
         approximate_checking_threshold=0.49,
     )
@@ -63,8 +63,8 @@ def test_keyword_options_reject_pair_beyond_threshold(
     assert result.started_simulations == 0
 
 
-@pytest.mark.parametrize("parallel", [False, True])
-def test_default_simulation_is_not_used_for_process_distance(*, parallel: bool) -> None:
+@pytest.mark.parametrize("nthreads", [1, 2])
+def test_default_simulation_is_not_used_for_process_distance(*, nthreads: int) -> None:
     """Do not let state simulation overrule the configured process metric."""
     identity = QuantumCircuit(1)
     x_gate = QuantumCircuit(1)
@@ -73,7 +73,7 @@ def test_default_simulation_is_not_used_for_process_distance(*, parallel: bool) 
     result = qcec.verify(
         identity,
         x_gate,
-        parallel=parallel,
+        nthreads=nthreads,
         check_approximate_equivalence=True,
         approximate_checking_threshold=1.0,
     )

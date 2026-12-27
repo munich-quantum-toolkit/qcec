@@ -26,7 +26,7 @@ protected:
   ec::Configuration config{};
 
   void SetUp() override {
-    config.execution.parallel = false;
+    config.execution.nthreads = 1U;
     config.execution.runConstructionChecker = GetParam() == 0;
     config.execution.runAlternatingChecker = GetParam() == 1;
     config.execution.runSimulationChecker = GetParam() == 2;

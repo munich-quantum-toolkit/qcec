@@ -73,7 +73,6 @@ nlohmann::basic_json<> Configuration::json() const {
   auto& exe = config["execution"];
   exe["method"] = execution.method;
   exe["tolerance"] = execution.numericalTolerance;
-  exe["parallel"] = execution.parallel;
   exe["nthreads"] = execution.nthreads;
   exe["run_construction_checker"] = execution.runConstructionChecker;
   exe["run_simulation_checker"] = execution.runSimulationChecker;

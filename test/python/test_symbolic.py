@@ -242,7 +242,7 @@ def test_matching_instantiations_are_not_a_proof() -> None:
     rhs = QuantumCircuit(2)
     lhs.cry(1e-9 * alpha, 0, 1)
     rhs.cry(2e-9 * alpha, 0, 1)
-    result = verify(lhs, rhs, parallel=False)
+    result = verify(lhs, rhs, nthreads=1)
     assert result.equivalence == EquivalenceCriterion.probably_equivalent
     assert result.performed_instantiations > 0
     witness = {alpha: 1e9}

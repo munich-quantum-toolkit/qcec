@@ -118,7 +118,7 @@ TEST_P(SimpleCircuitIdentitiesTest, DefaultOptionsParallel) {
 }
 
 TEST_P(SimpleCircuitIdentitiesTest, DefaultOptionsSequential) {
-  ecm->getConfiguration().execution.parallel = false;
+  ecm->getConfiguration().execution.nthreads = 1U;
 
   EXPECT_NO_THROW(ecm->run(););
 
@@ -154,7 +154,7 @@ TEST_P(SimpleCircuitIdentitiesTest, DefaultOptionsOnlyZX) {
 TEST_P(SimpleCircuitIdentitiesTest, SequentialZX) {
   ecm->disableAllCheckers();
   ecm->getConfiguration().execution.runZXChecker = true;
-  ecm->getConfiguration().execution.parallel = false;
+  ecm->getConfiguration().execution.nthreads = 1U;
 
   EXPECT_NO_THROW(ecm->run(););
   EXPECT_TRUE(ecm->getResults().consideredEquivalent());

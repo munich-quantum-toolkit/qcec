@@ -46,7 +46,7 @@ protected:
                                                GetParam() + ".qasm");
     }
 
-    config.execution.parallel = false;
+    config.execution.nthreads = 1U;
     config.execution.runConstructionChecker = false;
     config.execution.runAlternatingChecker = false;
     config.execution.runSimulationChecker = false;
@@ -178,7 +178,6 @@ TEST_P(FunctionalityTest, SimulationStabilizer) {
 
 TEST_P(FunctionalityTest, SimulationParallel) {
   config.execution.runSimulationChecker = true;
-  config.execution.parallel = true;
   config.execution.nthreads = std::thread::hardware_concurrency() + 1U;
   config.simulation.maxSims = std::thread::hardware_concurrency() + 1U;
 

@@ -32,7 +32,6 @@ namespace {
 
 ec::Configuration hsfConfiguration(const double threshold = 0.) {
   ec::Configuration config{};
-  config.execution.parallel = false;
   config.execution.nthreads = 1U;
   config.execution.runConstructionChecker = false;
   config.execution.runAlternatingChecker = false;
@@ -57,7 +56,6 @@ TEST(HybridSchrodingerFeynmanTest, RunsAsExclusiveManagerChecker) {
   config.execution.runHSFChecker = true;
   config.functionality.checkApproximateEquivalence = true;
   config.functionality.approximateCheckingThreshold = 0.;
-  ASSERT_TRUE(config.execution.parallel);
   ASSERT_TRUE(config.execution.runAlternatingChecker);
   ASSERT_TRUE(config.execution.runSimulationChecker);
   ASSERT_TRUE(config.execution.runZXChecker);
@@ -65,7 +63,6 @@ TEST(HybridSchrodingerFeynmanTest, RunsAsExclusiveManagerChecker) {
   manager.run();
 
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::Equivalent);
-  EXPECT_TRUE(manager.getConfiguration().execution.parallel);
   EXPECT_FALSE(manager.getConfiguration().execution.runConstructionChecker);
   EXPECT_FALSE(manager.getConfiguration().execution.runAlternatingChecker);
   EXPECT_FALSE(manager.getConfiguration().execution.runSimulationChecker);
@@ -98,8 +95,8 @@ TEST(HybridSchrodingerFeynmanTest, PreservesManagerStateWhenValidationFails) {
         std::string_view::npos);
   }
 
-  EXPECT_EQ(manager.getConfiguration().execution.parallel,
-            config.execution.parallel);
+  EXPECT_EQ(manager.getConfiguration().execution.nthreads,
+            config.execution.nthreads);
   EXPECT_EQ(manager.getConfiguration().execution.runConstructionChecker,
             config.execution.runConstructionChecker);
   EXPECT_EQ(manager.getConfiguration().execution.runAlternatingChecker,
@@ -123,7 +120,6 @@ TEST(HybridSchrodingerFeynmanTest,
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
 
   EXPECT_THROW(manager.run(), std::invalid_argument);
-  EXPECT_TRUE(manager.getConfiguration().execution.parallel);
   EXPECT_TRUE(manager.getConfiguration().execution.runAlternatingChecker);
   EXPECT_TRUE(manager.getConfiguration().execution.runSimulationChecker);
   EXPECT_TRUE(manager.getConfiguration().execution.runZXChecker);
@@ -196,7 +192,6 @@ TEST_P(CrossCutControlTest, MatchesAnalyticDecomposition) {
   qc2.x(control);
 
   auto config = hsfConfiguration();
-  config.execution.parallel = true;
   config.execution.nthreads = 2U;
   auto checker = ec::DDHybridSchrodingerFeynmanChecker(qc1, qc2, config);
 
@@ -580,7 +575,6 @@ TEST(HybridSchrodingerFeynmanTest, HandlesMixedControlsAndInverseOperations) {
   qc2.s(0);
   qc2.sdg(0);
   auto config = hsfConfiguration(1e-6);
-  config.execution.parallel = true;
   config.execution.nthreads = 2;
   auto checker = ec::DDHybridSchrodingerFeynmanChecker(qc1, qc2, config);
   EXPECT_EQ(checker.run(), ec::EquivalenceCriterion::Equivalent);

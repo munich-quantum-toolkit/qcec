@@ -17,6 +17,8 @@ releases may include breaking changes.
 
 ### Removed
 
+- 🔥 Use `nthreads` to control parallel execution and remove `parallel`
+  ([#1213]) ([**@burgholzer**])
 - 🔥 Remove the option to disable permutation elision and process SWAPs in one
   pass ([#1210]) ([**@burgholzer**])
 
@@ -423,6 +425,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1213]: https://github.com/munich-quantum-toolkit/qcec/pull/1213
 [#1210]: https://github.com/munich-quantum-toolkit/qcec/pull/1210
 [#1209]: https://github.com/munich-quantum-toolkit/qcec/pull/1209
 [#1208]: https://github.com/munich-quantum-toolkit/qcec/pull/1208

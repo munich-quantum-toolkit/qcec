@@ -310,9 +310,7 @@ EquivalenceCriterion DDHybridSchrodingerFeynmanChecker::checkEquivalence() {
 
   const auto maxControl = std::uint64_t{1} << nDecisions;
   const auto requestedThreads =
-      configuration.execution.parallel
-          ? std::max<std::size_t>(1U, configuration.execution.nthreads)
-          : 1U;
+      std::max<std::size_t>(1U, configuration.execution.nthreads);
   const auto workerCount = static_cast<std::size_t>(
       std::min<std::uint64_t>(maxControl, requestedThreads));
 
