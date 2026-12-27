@@ -332,6 +332,48 @@ void removeFinalMeasurements(QuantumComputation& qc) {
   removeOperations<I, Measure>(qc);
 }
 
+void reorderOperations(QuantumComputation& qc) {
+  // A sweep visits each wire once, from highest to lowest. A gate can
+  // run at the first visit to any of its wires after its last dependency.
+  using Slot = std::pair<std::size_t, Qubit>;
+  const auto width = qc.getHighestPhysicalQubitIndex() + 1U;
+  std::vector<Slot> last(width);
+  std::vector<std::pair<Slot, std::size_t>> order;
+  order.reserve(qc.size());
+  for (const auto& op : qc) {
+    const auto wires = op->getUsedQubits();
+    if (wires.empty()) {
+      // Keep zero-wire operations such as symbolic global phases in place.
+      return;
+    }
+    Slot after{};
+    for (const auto q : wires) {
+      after = std::max(after, last.at(q));
+    }
+    auto next = wires.lower_bound(width - after.second);
+    if (next == wires.begin()) {
+      ++after.first;
+      next = wires.end();
+    }
+    const Slot slot{after.first, width - *std::prev(next)};
+    for (const auto q : wires) {
+      last.at(q) = slot;
+    }
+    order.emplace_back(slot, order.size());
+  }
+
+  if (std::ranges::is_sorted(order)) {
+    return;
+  }
+  std::ranges::sort(order);
+  std::vector<std::unique_ptr<Operation>> sorted;
+  sorted.reserve(qc.size());
+  for (const auto& entry : order) {
+    sorted.emplace_back(std::move(qc.at(entry.second)));
+  }
+  std::ranges::move(sorted, qc.begin());
+}
+
 void removeDiagonalGatesBeforeMeasure(QuantumComputation& qc) {
   auto dag = constructDAG(qc);
 

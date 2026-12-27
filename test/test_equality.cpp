@@ -356,7 +356,6 @@ TEST_F(EqualityTest, ControlledRZControlTargetSwap) {
 TEST_F(EqualityTest, FrontierSchemeRespectsSharedControls) {
   config.execution.runAlternatingChecker = true;
   config.application.alternatingScheme = ec::ApplicationSchemeType::Frontier;
-  config.optimizations.reorderOperations = false;
   config.optimizations.fuseSingleQubitGates = false;
   qc1 = qc::QuantumComputation(3);
   qc1.cx(0, 1);
@@ -374,11 +373,14 @@ TEST_F(EqualityTest, FrontierSchemeRespectsSharedControls) {
       qc2.x(0);
     }
     qc2.gphase(0.5);
-    ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
-    ecm.run();
-    EXPECT_EQ(ecm.equivalence(),
-              before ? ec::EquivalenceCriterion::NotEquivalent
-                     : ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
+    for (const bool reorder : {false, true}) {
+      config.optimizations.reorderOperations = reorder;
+      ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
+      ecm.run();
+      EXPECT_EQ(ecm.equivalence(),
+                before ? ec::EquivalenceCriterion::NotEquivalent
+                       : ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
+    }
   }
 }
 
