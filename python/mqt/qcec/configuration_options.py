@@ -42,7 +42,6 @@ class ConfigurationOptions(TypedDict, total=False):
     run_alternating_checker: bool
     run_construction_checker: bool
     run_zx_checker: bool
-    run_hsf_checker: bool
     timeout: float
     # Functionality
     trace_threshold: float

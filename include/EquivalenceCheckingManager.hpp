@@ -119,7 +119,6 @@ public:
     configuration.execution.runZXChecker = false;
     configuration.simulation.maxSims = 0U;
     configuration.execution.runAlternatingChecker = false;
-    configuration.execution.runHSFChecker = false;
   }
 
   /**

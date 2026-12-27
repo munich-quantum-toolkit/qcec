@@ -33,11 +33,7 @@ namespace {
 ec::Configuration hsfConfiguration(const double threshold = 0.) {
   ec::Configuration config{};
   config.execution.nthreads = 1U;
-  config.execution.runConstructionChecker = false;
-  config.execution.runAlternatingChecker = false;
-  config.simulation.maxSims = 0U;
-  config.execution.runZXChecker = false;
-  config.execution.runHSFChecker = true;
+  config.execution.method = "hsf";
   config.functionality.checkApproximateEquivalence = true;
   config.functionality.approximateCheckingThreshold = threshold;
   return config;
@@ -51,23 +47,11 @@ TEST(HybridSchrodingerFeynmanTest, RunsAsExclusiveManagerChecker) {
   qc2.h(0);
   qc2.cx(0, 1);
 
-  auto config = ec::Configuration{};
-  config.execution.nthreads = 1U;
-  config.execution.runHSFChecker = true;
-  config.functionality.checkApproximateEquivalence = true;
-  config.functionality.approximateCheckingThreshold = 0.;
-  ASSERT_TRUE(config.execution.runAlternatingChecker);
-  ASSERT_GT(config.simulation.maxSims, 0U);
-  ASSERT_TRUE(config.execution.runZXChecker);
+  const auto config = hsfConfiguration();
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
   manager.run();
 
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::Equivalent);
-  EXPECT_FALSE(manager.getConfiguration().execution.runConstructionChecker);
-  EXPECT_FALSE(manager.getConfiguration().execution.runAlternatingChecker);
-  EXPECT_EQ(manager.getConfiguration().simulation.maxSims, 0U);
-  EXPECT_FALSE(manager.getConfiguration().execution.runZXChecker);
-  EXPECT_TRUE(manager.getConfiguration().execution.runHSFChecker);
   EXPECT_EQ(manager.getConfiguration().execution.nthreads, 1U);
   ASSERT_EQ(manager.getResults().checkerResults.size(), 1U);
   EXPECT_EQ(manager.getResults().checkerResults.at(0).at("checker"),
@@ -81,7 +65,7 @@ TEST(HybridSchrodingerFeynmanTest, PreservesManagerStateWhenValidationFails) {
   unsupported.outputPermutation = qc::Permutation{{0, 1}, {1, 0}};
 
   auto config = ec::Configuration{};
-  config.execution.runHSFChecker = true;
+  config.execution.method = "hsf";
   config.functionality.checkApproximateEquivalence = true;
   auto manager = ec::EquivalenceCheckingManager(unsupported, identity, config);
   const auto firstCircuit = manager.getFirstCircuit();
@@ -114,7 +98,7 @@ TEST(HybridSchrodingerFeynmanTest,
   const auto qc1 = qc::QuantumComputation(2);
   const auto qc2 = qc::QuantumComputation(2);
   auto config = ec::Configuration{};
-  config.execution.runHSFChecker = true;
+  config.execution.method = "hsf";
   config.functionality.checkApproximateEquivalence = true;
   config.functionality.traceThreshold = -1.;
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
@@ -199,22 +183,17 @@ TEST_P(CrossCutControlTest, MatchesAnalyticDecomposition) {
 }
 
 TEST(HybridSchrodingerFeynmanTest, ExposesConfigurationContracts) {
-  auto config = ec::Configuration{};
-  config.execution.runAlternatingChecker = false;
-  config.execution.runConstructionChecker = false;
-  config.simulation.maxSims = 0U;
-  config.execution.runZXChecker = false;
-  config.execution.runHSFChecker = true;
+  const auto config = hsfConfiguration();
 
   EXPECT_TRUE(config.anythingToExecute());
   EXPECT_TRUE(config.onlySingleTask());
-  EXPECT_TRUE(config.json().at("execution").at("run_hsf_checker"));
+  EXPECT_EQ(config.json().at("execution").at("method"), "hsf");
 
   const auto qc1 = qc::QuantumComputation(2);
   const auto qc2 = qc::QuantumComputation(2);
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
   manager.disableAllCheckers();
-  EXPECT_FALSE(manager.getConfiguration().execution.runHSFChecker);
+  EXPECT_FALSE(manager.getConfiguration().anythingToExecute());
 }
 
 TEST(HybridSchrodingerFeynmanTest, RequiresApproximateMode) {
@@ -598,12 +577,13 @@ TEST(HybridSchrodingerFeynmanTest, RejectsMultipleControlsOnOppositeSlice) {
 }
 
 TEST(HybridSchrodingerFeynmanTest, CountsOnlyScheduledSimulations) {
-  auto config = hsfConfiguration();
+  auto config = ec::Configuration{};
+  config.execution.runZXChecker = false;
   config.simulation.maxSims = 0;
   EXPECT_TRUE(config.onlySingleTask());
   config.simulation.maxSims = 1;
   EXPECT_FALSE(config.onlySingleTask());
-  config.execution.runHSFChecker = false;
+  config.execution.runAlternatingChecker = false;
   EXPECT_TRUE(config.onlySingleTask());
   config.simulation.maxSims = std::numeric_limits<std::size_t>::max();
   config.execution.runConstructionChecker = true;

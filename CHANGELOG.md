@@ -17,6 +17,9 @@ releases may include breaking changes.
 
 ### Removed
 
+- 🔥 Select HSF with `method="hsf"` and remove `run_hsf_checker`. HSF compares
+  global phases directly when both circuits reduce to zero qubits ([#1217])
+  ([**@burgholzer**])
 - 🔥 Use a zero simulation budget to disable simulations in auto mode and remove
   `run_simulation_checker` ([#1215]) ([**@burgholzer**])
 - 🔥 Use `nthreads` to control parallel execution and remove `parallel`
@@ -427,6 +430,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217
 [#1215]: https://github.com/munich-quantum-toolkit/qcec/pull/1215
 [#1213]: https://github.com/munich-quantum-toolkit/qcec/pull/1213
 [#1210]: https://github.com/munich-quantum-toolkit/qcec/pull/1210

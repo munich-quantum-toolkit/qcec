@@ -42,7 +42,6 @@ def test_explicit_method(method: str, nthreads: int) -> None:
         run_construction_checker=True,
         run_alternating_checker=True,
         run_zx_checker=True,
-        run_hsf_checker=True,
         check_approximate_equivalence=method == "hsf",
     )
     assert result.considered_equivalent()
@@ -235,8 +234,10 @@ def test_circuit_global_phase(method: str) -> None:
     assert verify(circuit, shifted, configuration=config).equivalence == EquivalenceCriterion.equivalent
 
 
-def test_empty_hsf_rejected() -> None:
-    """Test that HSF requires two qubits after preprocessing."""
+def test_hsf_cut_requires_two_qubits() -> None:
+    """HSF needs a cut only when preprocessing leaves gates to check."""
     circuit = QuantumCircuit(2)
+    assert verify(circuit, circuit, method="hsf", check_approximate_equivalence=True).considered_equivalent()
+    circuit.h(0)
     with pytest.raises(ValueError, match="at least two qubits"):
         verify(circuit, circuit, method="hsf", check_approximate_equivalence=True)
