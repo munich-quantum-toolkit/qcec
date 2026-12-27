@@ -86,69 +86,50 @@ void singleQubitGateFusion(QuantumComputation& qc) {
       {Sdg, S}, {T, Tdg}, {Tdg, T}, {SX, SXdg}, {SXdg, SX}, {Barrier, Barrier},
   };
 
-  auto dag = DAG(qc.getHighestPhysicalQubitIndex() + 1U);
+  // Each entry points to the current single-qubit run on that wire.
+  std::vector<std::unique_ptr<Operation>*> runs(
+      qc.getHighestPhysicalQubitIndex() + 1U);
 
   for (auto& operation : qc) {
     if ((!operation->isStandardOperation() &&
          !operation->isSymbolicOperation()) ||
         operation->isControlled() || operation->getTargets().size() != 1U) {
-      addToDag(dag, &operation);
-      continue;
-    }
-
-    const auto target = operation->getTargets().at(0);
-    if (dag.at(target).empty()) {
-      addToDag(dag, &operation);
-      continue;
-    }
-
-    auto* previous = dag.at(target).back();
-    if (!(*previous)->isCompoundOperation() &&
-        ((*previous)->isControlled() ||
-         (*previous)->getTargets().size() != 1U)) {
-      addToDag(dag, &operation);
-      continue;
-    }
-
-    if ((*previous)->isCompoundOperation()) {
-      auto* compound = dynamic_cast<CompoundOperation*>(previous->get());
-      if (compound->getUsedQubits().size() > 1U) {
-        addToDag(dag, &operation);
-        continue;
+      for (const auto qubit : operation->getUsedQubits()) {
+        runs.at(qubit) = nullptr;
       }
-
-      if (compound->empty()) {
-        compound->emplace_back(operation->clone());
-        operation->setGate(I);
-        continue;
-      }
-
-      const auto last = std::prev(compound->end());
-      const auto inverse = INVERSE_MAP.find((*last)->getType());
-      if (inverse != INVERSE_MAP.end() &&
-          operation->getType() == inverse->second) {
-        compound->pop_back();
-      } else {
-        compound->emplace_back(operation->clone());
-      }
-      operation->setGate(I);
       continue;
     }
 
-    const auto inverse = INVERSE_MAP.find((*previous)->getType());
+    auto*& run = runs.at(operation->getTargets().front());
+    if (run == nullptr) {
+      run = &operation;
+      continue;
+    }
+
+    auto* compound = dynamic_cast<CompoundOperation*>(run->get());
+    const auto& last = compound == nullptr ? *run : compound->back();
+    const auto inverse = INVERSE_MAP.find(last->getType());
     if (inverse != INVERSE_MAP.end() &&
         operation->getType() == inverse->second) {
-      (*previous)->setGate(I);
-      operation->setGate(I);
+      operation.reset();
+      if (compound != nullptr) {
+        compound->pop_back();
+        if (!compound->empty()) {
+          continue;
+        }
+      }
+      run->reset();
+      run = nullptr;
       continue;
     }
 
-    auto compound = std::make_unique<CompoundOperation>();
-    compound->emplace_back((*previous)->clone());
-    compound->emplace_back(operation->clone());
-    operation->setGate(I);
-    *previous = std::move(compound);
-    dag.at(target).push_back(previous);
+    if (compound == nullptr) {
+      auto pair = std::make_unique<CompoundOperation>();
+      pair->emplace_back(std::move(*run));
+      compound = pair.get();
+      *run = std::move(pair);
+    }
+    compound->emplace_back(std::move(operation));
   }
 
   removeOperations<I>(qc);

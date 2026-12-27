@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Fuse runs of single-qubit gates in linear time ([#1216])
+  ([**@burgholzer**])
 - ⚡ Speed up preprocessing by removing final measurements in a single pass
   ([#1214]) ([**@burgholzer**])
 - ✨ Use the frontier scheme by default in the alternating checker ([#1209])
@@ -437,6 +439,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 <!-- PR links (sorted by PR number in descending order) -->
 
 [#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217
+[#1216]: https://github.com/munich-quantum-toolkit/qcec/pull/1216
 [#1215]: https://github.com/munich-quantum-toolkit/qcec/pull/1215
 [#1214]: https://github.com/munich-quantum-toolkit/qcec/pull/1214
 [#1213]: https://github.com/munich-quantum-toolkit/qcec/pull/1213

@@ -162,10 +162,13 @@ TEST(SingleQubitGateFusion, PreserveThreeGateFunctionality) {
 TEST(SingleQubitGateFusion, PreserveSeparatedFunctionality) {
   qc::QuantumComputation circuit(2U);
   circuit.h(0);
+  circuit.s(0);
+  circuit.z(1);
   circuit.cx(0, 1);
-  circuit.y(0);
+  circuit.sdg(0);
+  circuit.z(1);
 
-  expectFusionPreservesFunctionality(circuit, 3U);
+  expectFusionPreservesFunctionality(circuit, 5U);
 }
 
 TEST(SingleQubitGateFusion, FuseAcrossIndependentGates) {
