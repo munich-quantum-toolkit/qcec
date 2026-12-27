@@ -80,8 +80,6 @@ DAG constructDAG(QuantumComputation& qc) {
 
 } // namespace
 
-void removeBarriers(QuantumComputation& qc) { removeOperations<Barrier>(qc); }
-
 void singleQubitGateFusion(QuantumComputation& qc) {
   static const std::map<OpType, OpType> INVERSE_MAP = {
       {I, I},   {X, X},   {Y, Y},   {Z, Z},     {H, H},     {S, Sdg},
