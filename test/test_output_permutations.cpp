@@ -29,7 +29,7 @@ protected:
     config.execution.nthreads = 1U;
     config.execution.runConstructionChecker = GetParam() == 0;
     config.execution.runAlternatingChecker = GetParam() == 1;
-    config.execution.runSimulationChecker = GetParam() == 2;
+    config.simulation.maxSims = GetParam() == 2 ? 16U : 0U;
     config.execution.runZXChecker = GetParam() == 3;
     config.simulation.seed = 42;
   }

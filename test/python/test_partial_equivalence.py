@@ -82,7 +82,5 @@ def test_compiled_steane_syndrome(measure_all: bool) -> None:
         seed=1,
     )
     compiled = transpile(circuit, backend, seed_transpiler=0)
-    result = verify(
-        circuit, compiled, check_partial_equivalence=not measure_all, run_simulation_checker=False, run_zx_checker=False
-    )
+    result = verify(circuit, compiled, check_partial_equivalence=not measure_all, max_sims=0, run_zx_checker=False)
     assert result.considered_equivalent()

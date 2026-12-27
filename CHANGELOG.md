@@ -17,6 +17,8 @@ releases may include breaking changes.
 
 ### Removed
 
+- 🔥 Use a zero simulation budget to disable simulations in auto mode and remove
+  `run_simulation_checker` ([#1215]) ([**@burgholzer**])
 - 🔥 Use `nthreads` to control parallel execution and remove `parallel`
   ([#1213]) ([**@burgholzer**])
 - 🔥 Remove the option to disable permutation elision and process SWAPs in one
@@ -425,6 +427,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1215]: https://github.com/munich-quantum-toolkit/qcec/pull/1215
 [#1213]: https://github.com/munich-quantum-toolkit/qcec/pull/1213
 [#1210]: https://github.com/munich-quantum-toolkit/qcec/pull/1210
 [#1209]: https://github.com/munich-quantum-toolkit/qcec/pull/1209

@@ -425,22 +425,20 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
     configuration.execution.runConstructionChecker = true;
   }
 
-  if (configuration.shouldRunChecker("simulation") &&
-      configuration.simulation.stateType == StateType::ComputationalBasis) {
-    const auto nq = qc1.getNqubitsWithoutAncillae();
-    if (nq < 64U) {
-      configuration.simulation.maxSims =
-          std::min(configuration.simulation.maxSims, std::size_t{1} << nq);
-    }
-  }
-
-  if (configuration.shouldRunChecker("hsf") &&
-      !configuration.functionality.checkApproximateEquivalence) {
-    throw std::invalid_argument(
-        "The HSF checker requires approximate equivalence checking.");
-  }
-
   if (!configuration.functionality.checkApproximateEquivalence) {
+    if (configuration.shouldRunChecker("hsf")) {
+      throw std::invalid_argument(
+          "The HSF checker requires approximate equivalence checking.");
+    }
+
+    if (configuration.shouldRunChecker("simulation") &&
+        configuration.simulation.stateType == StateType::ComputationalBasis) {
+      const auto nq = qc1.getNqubitsWithoutAncillae();
+      if (nq < 64U) {
+        configuration.simulation.maxSims =
+            std::min(configuration.simulation.maxSims, std::size_t{1} << nq);
+      }
+    }
     return;
   }
 
@@ -512,7 +510,7 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
         << "[QCEC] Warning: the simulation checker does not implement the "
            "unitary process distance used for approximate equivalence "
            "checking and will be disabled.\n";
-    configuration.execution.runSimulationChecker = false;
+    configuration.simulation.maxSims = 0U;
   }
 
   if (configuration.shouldRunChecker("zx")) {

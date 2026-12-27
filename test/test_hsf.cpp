@@ -35,7 +35,7 @@ ec::Configuration hsfConfiguration(const double threshold = 0.) {
   config.execution.nthreads = 1U;
   config.execution.runConstructionChecker = false;
   config.execution.runAlternatingChecker = false;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runZXChecker = false;
   config.execution.runHSFChecker = true;
   config.functionality.checkApproximateEquivalence = true;
@@ -57,7 +57,7 @@ TEST(HybridSchrodingerFeynmanTest, RunsAsExclusiveManagerChecker) {
   config.functionality.checkApproximateEquivalence = true;
   config.functionality.approximateCheckingThreshold = 0.;
   ASSERT_TRUE(config.execution.runAlternatingChecker);
-  ASSERT_TRUE(config.execution.runSimulationChecker);
+  ASSERT_GT(config.simulation.maxSims, 0U);
   ASSERT_TRUE(config.execution.runZXChecker);
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
   manager.run();
@@ -65,7 +65,7 @@ TEST(HybridSchrodingerFeynmanTest, RunsAsExclusiveManagerChecker) {
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::Equivalent);
   EXPECT_FALSE(manager.getConfiguration().execution.runConstructionChecker);
   EXPECT_FALSE(manager.getConfiguration().execution.runAlternatingChecker);
-  EXPECT_FALSE(manager.getConfiguration().execution.runSimulationChecker);
+  EXPECT_EQ(manager.getConfiguration().simulation.maxSims, 0U);
   EXPECT_FALSE(manager.getConfiguration().execution.runZXChecker);
   EXPECT_TRUE(manager.getConfiguration().execution.runHSFChecker);
   EXPECT_EQ(manager.getConfiguration().execution.nthreads, 1U);
@@ -101,8 +101,8 @@ TEST(HybridSchrodingerFeynmanTest, PreservesManagerStateWhenValidationFails) {
             config.execution.runConstructionChecker);
   EXPECT_EQ(manager.getConfiguration().execution.runAlternatingChecker,
             config.execution.runAlternatingChecker);
-  EXPECT_EQ(manager.getConfiguration().execution.runSimulationChecker,
-            config.execution.runSimulationChecker);
+  EXPECT_EQ(manager.getConfiguration().simulation.maxSims,
+            config.simulation.maxSims);
   EXPECT_EQ(manager.getConfiguration().execution.runZXChecker,
             config.execution.runZXChecker);
   EXPECT_EQ(manager.getFirstCircuit(), firstCircuit);
@@ -121,7 +121,7 @@ TEST(HybridSchrodingerFeynmanTest,
 
   EXPECT_THROW(manager.run(), std::invalid_argument);
   EXPECT_TRUE(manager.getConfiguration().execution.runAlternatingChecker);
-  EXPECT_TRUE(manager.getConfiguration().execution.runSimulationChecker);
+  EXPECT_GT(manager.getConfiguration().simulation.maxSims, 0U);
   EXPECT_TRUE(manager.getConfiguration().execution.runZXChecker);
 }
 
@@ -202,7 +202,7 @@ TEST(HybridSchrodingerFeynmanTest, ExposesConfigurationContracts) {
   auto config = ec::Configuration{};
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runZXChecker = false;
   config.execution.runHSFChecker = true;
 
@@ -599,7 +599,6 @@ TEST(HybridSchrodingerFeynmanTest, RejectsMultipleControlsOnOppositeSlice) {
 
 TEST(HybridSchrodingerFeynmanTest, CountsOnlyScheduledSimulations) {
   auto config = hsfConfiguration();
-  config.execution.runSimulationChecker = true;
   config.simulation.maxSims = 0;
   EXPECT_TRUE(config.onlySingleTask());
   config.simulation.maxSims = 1;

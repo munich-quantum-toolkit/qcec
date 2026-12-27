@@ -33,7 +33,7 @@ protected:
     qc1 = qc::QuantumComputation(nqubits);
     qc2 = qc::QuantumComputation(nqubits);
 
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runAlternatingChecker = false;
     config.execution.runConstructionChecker = false;
     config.execution.runZXChecker = false;
@@ -242,7 +242,7 @@ TEST_F(EqualityTest, GlobalPhaseSimulation) {
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
   config.execution.runZXChecker = false;
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   config.execution.nthreads = 1U;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
@@ -306,7 +306,7 @@ TEST_F(EqualityTest, CloseButNotEqualSimulation) {
   qc2.p(dd::PI / 1024., 0);
 
   config.simulation.fidelityThreshold = 1e-2;
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
   std::cout << ecm.getResults() << "\n";
@@ -407,7 +407,7 @@ TEST_F(EqualityTest, SimulationMoreThan64Qubits) {
     qc1.cx(0_pc, i + 1);
   }
   qc2 = qc1;
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
   std::cout << ecm.getResults() << "\n";
@@ -458,7 +458,7 @@ TEST_F(EqualityTest, ExceptionInParallelThread) {
   config = ec::Configuration{};
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   config.execution.runZXChecker = false;
   config.application.simulationScheme = ec::ApplicationSchemeType::Lookahead;
   // clang-tidy is having an aneurysm here and suggests to use const.
@@ -484,7 +484,7 @@ TEST_F(EqualityTest, BothCircuitsEmptyConstructionChecker) {
 }
 
 TEST_F(EqualityTest, BothCircuitsEmptySimulationChecker) {
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.setApplicationScheme(ec::ApplicationSchemeType::Proportional);
   ecm.run();
@@ -528,7 +528,7 @@ TEST_F(EqualityTest, OneCircuitEmptySimulationChecker) {
   qc2.x(0);
   qc2.h(0);
   qc2.z(0);
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.setApplicationScheme(ec::ApplicationSchemeType::Proportional);
   ecm.run();
@@ -550,7 +550,6 @@ TEST_F(EqualityTest, OneCircuitEmptyZXChecker) {
 TEST_F(EqualityTest, onlySingleTask) {
   qc1.h(0);
   qc2.h(0);
-  config.execution.runSimulationChecker = true;
   config.simulation.maxSims = 1U;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
@@ -898,7 +897,8 @@ TEST_F(EqualityTest, RemoveDiagonalGatesBeforeMeasure) {
   // simulations should suggest both circuits to be equivalent
   ecm.reset();
   ecm.disableAllCheckers();
-  ecm.getConfiguration().execution.runSimulationChecker = true;
+  ecm.getConfiguration().simulation.maxSims =
+      ec::Configuration::Simulation::computeMaxSims();
   ecm.run();
   EXPECT_TRUE(ecm.getResults().consideredEquivalent());
   std::cout << ecm.getResults() << "\n";
@@ -918,7 +918,7 @@ TEST(MethodSelection, RestoreAutomaticSelection) {
   circuit.h(0);
   ec::Configuration config{};
   config.execution.method = "construction";
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runZXChecker = false;
   ec::EquivalenceCheckingManager manager(circuit, circuit, config);
   manager.run();

@@ -27,7 +27,7 @@ bool Configuration::shouldRunChecker(
     return execution.runConstructionChecker;
   }
   if (checker == "simulation") {
-    return execution.runSimulationChecker;
+    return simulation.maxSims > 0U;
   }
   if (checker == "alternating") {
     return execution.runAlternatingChecker;
@@ -39,9 +39,9 @@ bool Configuration::shouldRunChecker(
 }
 
 bool Configuration::anythingToExecute() const noexcept {
-  return (shouldRunChecker("simulation") && simulation.maxSims > 0U) ||
-         shouldRunChecker("alternating") || shouldRunChecker("construction") ||
-         shouldRunChecker("zx") || shouldRunChecker("hsf");
+  return shouldRunChecker("simulation") || shouldRunChecker("alternating") ||
+         shouldRunChecker("construction") || shouldRunChecker("zx") ||
+         shouldRunChecker("hsf");
 }
 
 bool Configuration::onlySingleTask() const noexcept {
@@ -75,7 +75,6 @@ nlohmann::basic_json<> Configuration::json() const {
   exe["tolerance"] = execution.numericalTolerance;
   exe["nthreads"] = execution.nthreads;
   exe["run_construction_checker"] = execution.runConstructionChecker;
-  exe["run_simulation_checker"] = execution.runSimulationChecker;
   exe["run_alternating_checker"] = execution.runAlternatingChecker;
   exe["run_zx_checker"] = execution.runZXChecker;
   exe["run_hsf_checker"] = execution.runHSFChecker;

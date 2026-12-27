@@ -117,7 +117,7 @@ public:
     configuration.execution.method = "auto";
     configuration.execution.runConstructionChecker = false;
     configuration.execution.runZXChecker = false;
-    configuration.execution.runSimulationChecker = false;
+    configuration.simulation.maxSims = 0U;
     configuration.execution.runAlternatingChecker = false;
     configuration.execution.runHSFChecker = false;
   }

@@ -85,7 +85,7 @@ There, they are incorporated into the :class:`.Configuration` using the :func:`~
       .def_rw("method", &Configuration::Execution::method,
               R"pb(Select the equivalence checker to run.
 
-Defaults to :code:`auto`, which uses the :code:`run_*_checker` flags, checker fallbacks, and parameter instantiation.
+Defaults to :code:`auto`, which uses the :code:`run_*_checker` flags, the simulation budget, checker fallbacks, and parameter instantiation.
 
 Set :code:`alternating`, :code:`construction`, :code:`simulation`, :code:`zx`, or :code:`hsf` to run only that checker.
 An explicit method overrides the :code:`run_*_checker` flags without changing them and raises an error for unsupported circuits or configurations.)pb")
@@ -117,12 +117,6 @@ Defaults to :code:`0.`, which means no timeout.
               R"pb(Set whether the construction checker should be executed.
 
 Defaults to :code:`False` since the alternating checker is to be preferred in most cases.)pb")
-
-      .def_rw("run_simulation_checker",
-              &Configuration::Execution::runSimulationChecker,
-              R"pb(Set whether the simulation checker should be executed.
-
-Defaults to :code:`True` since simulations can quickly show the non-equivalence of circuits in many cases.)pb")
 
       .def_rw("run_alternating_checker",
               &Configuration::Execution::runAlternatingChecker,
@@ -292,7 +286,7 @@ Defaults to :code:`1e-8`.)pb")
           "max_sims", &Configuration::Simulation::maxSims,
           R"pb(The maximum number of simulations to be started for the simulation checker.
 
-In practice, just a couple of simulations suffice in most cases to detect a potential non-equivalence.
+Set this to zero to disable simulations in :code:`auto` mode. The :code:`simulation` method requires a positive budget.
 Either defaults to :code:`16` or the maximum number of available threads minus 2, whichever is more.)pb")
 
       .def_rw(

@@ -137,7 +137,6 @@ def test_cpp_exception_propagation_internal() -> None:
 
     config = Configuration()
     config.execution.run_alternating_checker = False
-    config.execution.run_simulation_checker = True
     config.execution.run_construction_checker = False
     config.execution.run_zx_checker = False
     config.application.simulation_scheme = ApplicationScheme.lookahead
@@ -191,7 +190,7 @@ def test_zx_ancilla_support() -> None:
         check_partial_equivalence=True,
         nthreads=1,
         run_alternating_checker=False,
-        run_simulation_checker=False,
+        max_sims=0,
         run_zx_checker=True,
         run_construction_checker=False,
     )
@@ -278,7 +277,7 @@ def test_issue_1084(gate: str) -> None:
         qc2,
         run_alternating_checker=True,
         run_construction_checker=False,
-        run_simulation_checker=False,
+        max_sims=0,
         run_zx_checker=False,
     )
     assert result.equivalence == EquivalenceCriterion.not_equivalent
@@ -294,7 +293,7 @@ def test_controlled_phase_control_target_swap() -> None:
         qc2,
         run_alternating_checker=True,
         run_construction_checker=False,
-        run_simulation_checker=False,
+        max_sims=0,
         run_zx_checker=False,
     )
     assert result.equivalence == EquivalenceCriterion.equivalent

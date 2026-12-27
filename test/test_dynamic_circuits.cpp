@@ -385,7 +385,7 @@ TEST(DynamicCircuitTest, BarriersDoNotPreventFinalMeasurements) {
                    << "nested=" << nested << ", transform=" << transform);
       ec::Configuration config;
       config.optimizations.transformDynamicCircuit = transform;
-      config.execution.runSimulationChecker = false;
+      config.simulation.maxSims = 0U;
       config.execution.runZXChecker = false;
       ec::EquivalenceCheckingManager ecm(reference, circuit, config);
       ecm.run();
@@ -398,7 +398,7 @@ TEST(DynamicCircuitTest, RouteLogicalOutputsThroughOneReadoutQubit) {
   ec::Configuration config;
   config.optimizations.transformDynamicCircuit = true;
   config.functionality.checkPartialEquivalence = true;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runZXChecker = false;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = true;
@@ -474,7 +474,7 @@ TEST(DynamicCircuitTest, SteaneRoutedReadout) {
       qasm3::Importer::importf("circuits/test/steane_routed_readout.qasm");
   ec::Configuration config;
   config.optimizations.transformDynamicCircuit = true;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runZXChecker = false;
   for (const auto backpropagate : {false, true}) {
     config.optimizations.backpropagateOutputPermutation = backpropagate;

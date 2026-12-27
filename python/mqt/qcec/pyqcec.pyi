@@ -96,7 +96,7 @@ class Configuration:
         def method(self) -> str:
             """Select the equivalence checker to run.
 
-            Defaults to :code:`auto`, which uses the :code:`run_*_checker` flags, checker fallbacks, and parameter instantiation.
+            Defaults to :code:`auto`, which uses the :code:`run_*_checker` flags, the simulation budget, checker fallbacks, and parameter instantiation.
 
             Set :code:`alternating`, :code:`construction`, :code:`simulation`, :code:`zx`, or :code:`hsf` to run only that checker.
             An explicit method overrides the :code:`run_*_checker` flags without changing them and raises an error for unsupported circuits or configurations.
@@ -142,15 +142,6 @@ class Configuration:
 
         @run_construction_checker.setter
         def run_construction_checker(self, arg: bool, /) -> None: ...
-        @property
-        def run_simulation_checker(self) -> bool:
-            """Set whether the simulation checker should be executed.
-
-            Defaults to :code:`True` since simulations can quickly show the non-equivalence of circuits in many cases.
-            """
-
-        @run_simulation_checker.setter
-        def run_simulation_checker(self, arg: bool, /) -> None: ...
         @property
         def run_alternating_checker(self) -> bool:
             """Set whether the alternating checker should be executed.
@@ -381,7 +372,7 @@ class Configuration:
         def max_sims(self) -> int:
             """The maximum number of simulations to be started for the simulation checker.
 
-            In practice, just a couple of simulations suffice in most cases to detect a potential non-equivalence.
+            Set this to zero to disable simulations in :code:`auto` mode. The :code:`simulation` method requires a positive budget.
             Either defaults to :code:`16` or the maximum number of available threads minus 2, whichever is more.
             """
 

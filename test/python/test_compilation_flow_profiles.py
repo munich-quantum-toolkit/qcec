@@ -108,9 +108,7 @@ def test_custom_basis_profile(tmp_path: Path, basis_gates: list[str]) -> None:
     assert costs["x", 5] == compiled.size()
     mcx.measure_all()
     compiled.measure_all()
-    result = verify_compilation(
-        mcx, compiled, profile=str(tmp_path / name), run_simulation_checker=False, run_zx_checker=False
-    )
+    result = verify_compilation(mcx, compiled, profile=str(tmp_path / name), max_sims=0, run_zx_checker=False)
     assert result.considered_equivalent()
 
 

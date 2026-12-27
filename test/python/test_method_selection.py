@@ -40,7 +40,6 @@ def test_explicit_method(method: str, nthreads: int) -> None:
         nthreads=nthreads,
         max_sims=2,
         run_construction_checker=True,
-        run_simulation_checker=True,
         run_alternating_checker=True,
         run_zx_checker=True,
         run_hsf_checker=True,
@@ -96,6 +95,16 @@ def test_unsupported_zx_gate() -> None:
         verify(circuit, circuit, method="zx")
 
 
+@pytest.mark.parametrize("nthreads", [1, 2])
+def test_zero_simulation_budget(nthreads: int) -> None:
+    """A disabled simulator must not validate its application scheme."""
+    circuit = QuantumCircuit(1)
+    circuit.h(0)
+    result = verify(circuit, circuit, nthreads=nthreads, max_sims=0, simulation_scheme=ApplicationScheme.frontier)
+    assert result.considered_equivalent()
+    assert all("simulation" not in checker["checker"].lower() for checker in result.json()["checkers"])
+
+
 def test_explicit_alternating_ancilla_rejected() -> None:
     """Test that only automatic selection falls back to construction checking."""
     circuit = QuantumCircuit(1)
@@ -103,9 +112,7 @@ def test_explicit_alternating_ancilla_rejected() -> None:
     circuit.h(1)
     with pytest.raises(ValueError, match="alternating"):
         verify(circuit, circuit, method="alternating")
-    assert verify(
-        circuit, circuit, method="auto", run_simulation_checker=False, run_zx_checker=False
-    ).considered_equivalent()
+    assert verify(circuit, circuit, method="auto", max_sims=0, run_zx_checker=False).considered_equivalent()
 
 
 @pytest.mark.parametrize(

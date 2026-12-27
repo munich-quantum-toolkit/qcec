@@ -52,7 +52,7 @@ def test_construction_ghz_translation(
     config = Configuration()
     config.execution.run_construction_checker = True
     config.execution.run_alternating_checker = False
-    config.execution.run_simulation_checker = False
+    config.simulation.max_sims = 0
     config.execution.run_zx_checker = False
     config.functionality.check_partial_equivalence = partial
     manager = EquivalenceCheckingManager(circuits[0], circuits[1], config)

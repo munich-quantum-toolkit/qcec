@@ -162,7 +162,6 @@ INSTANTIATE_TEST_SUITE_P(
 TEST_P(JournalTestNonEQ, PowerOfSimulation) {
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
-  config.execution.runSimulationChecker = true;
   config.execution.runZXChecker = false;
   config.execution.nthreads = 1U;
   config.execution.timeout = 60.;
@@ -217,7 +216,6 @@ TEST_P(JournalTestNonEQ, PowerOfSimulationParallel) {
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
   config.execution.runZXChecker = false;
-  config.execution.runSimulationChecker = true;
   config.execution.nthreads = 2U;
   config.execution.timeout = 60.;
   config.simulation.maxSims = 16U;
@@ -285,8 +283,7 @@ protected:
     config.execution.runConstructionChecker = false;
     config.execution.runAlternatingChecker = false;
     config.execution.runZXChecker = false;
-    config.execution.runSimulationChecker = false;
-    config.simulation.maxSims = 16;
+    config.simulation.maxSims = 0U;
     config.application.simulationScheme = ec::ApplicationSchemeType::OneToOne;
     config.execution.timeout = 60.;
 
@@ -376,7 +373,7 @@ TEST_P(JournalTestEQ, EQLookahead) {
 }
 
 TEST_P(JournalTestEQ, EQPowerOfSimulation) {
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = 16U;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, config);
   ecm.run();
@@ -388,7 +385,7 @@ TEST_P(JournalTestEQ, EQPowerOfSimulation) {
 TEST_P(JournalTestEQ, EQReferenceParallel) {
   config.execution.nthreads = 2U;
   config.execution.runConstructionChecker = true;
-  config.execution.runSimulationChecker = true; // additionally run simulations
+  config.simulation.maxSims = 16U; // additionally run simulations
   config.application.constructionScheme = ec::ApplicationSchemeType::OneToOne;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, config);
@@ -401,7 +398,7 @@ TEST_P(JournalTestEQ, EQReferenceParallel) {
 TEST_P(JournalTestEQ, EQNaiveParallel) {
   config.execution.nthreads = 2U;
   config.execution.runAlternatingChecker = true;
-  config.execution.runSimulationChecker = true; // additionally run simulations
+  config.simulation.maxSims = 16U; // additionally run simulations
   config.application.alternatingScheme = ec::ApplicationSchemeType::OneToOne;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, config);
@@ -414,7 +411,7 @@ TEST_P(JournalTestEQ, EQNaiveParallel) {
 TEST_P(JournalTestEQ, EQProportionalParallel) {
   config.execution.nthreads = 2U;
   config.execution.runAlternatingChecker = true;
-  config.execution.runSimulationChecker = true; // additionally run simulations
+  config.simulation.maxSims = 16U; // additionally run simulations
   config.application.alternatingScheme =
       ec::ApplicationSchemeType::Proportional;
 
@@ -428,7 +425,7 @@ TEST_P(JournalTestEQ, EQProportionalParallel) {
 TEST_P(JournalTestEQ, EQLookaheadParallel) {
   config.execution.nthreads = 2U;
   config.execution.runAlternatingChecker = true;
-  config.execution.runSimulationChecker = true; // additionally run simulations
+  config.simulation.maxSims = 16U; // additionally run simulations
   config.application.alternatingScheme = ec::ApplicationSchemeType::Lookahead;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, config);
@@ -440,7 +437,7 @@ TEST_P(JournalTestEQ, EQLookaheadParallel) {
 
 TEST_P(JournalTestEQ, EQPowerOfSimulationParallel) {
   config.execution.nthreads = 2U;
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = 16U;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, config);
   ecm.run();

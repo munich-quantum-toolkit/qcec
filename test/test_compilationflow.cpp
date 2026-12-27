@@ -129,7 +129,7 @@ protected:
 
     configuration.execution.runAlternatingChecker = true;
     configuration.execution.runConstructionChecker = false;
-    configuration.execution.runSimulationChecker = false;
+    configuration.simulation.maxSims = 0U;
     configuration.execution.runZXChecker = false;
 
     configuration.application.alternatingScheme =
@@ -161,7 +161,8 @@ TEST_P(CompilationFlowTest, EquivalenceCompilationFlow) {
 }
 
 TEST_P(CompilationFlowTest, EquivalenceCompilationFlowParallel) {
-  configuration.execution.runSimulationChecker = true;
+  configuration.simulation.maxSims =
+      ec::Configuration::Simulation::computeMaxSims();
 
   EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, configuration);
   ecm.run();
