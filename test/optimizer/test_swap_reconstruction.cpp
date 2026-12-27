@@ -30,6 +30,18 @@ TEST(SwapReconstruction, fuseCxToSwap) {
   EXPECT_EQ(op->getTargets().at(1), 1);
 }
 
+TEST(SwapReconstruction, KeepDistinctPredecessors) {
+  QuantumComputation circuit(3);
+  circuit.cx(0, 2);
+  circuit.cx(2, 1);
+  circuit.cx(0, 1);
+  const auto original = circuit;
+
+  ec::detail::swapReconstruction(circuit);
+
+  EXPECT_EQ(circuit, original);
+}
+
 TEST(SwapReconstruction, replaceCxToSwapAtEnd) {
   const std::size_t nqubits = 2;
   QuantumComputation qc(nqubits);

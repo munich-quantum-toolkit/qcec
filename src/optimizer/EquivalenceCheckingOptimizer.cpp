@@ -157,81 +157,45 @@ void singleQubitGateFusion(QuantumComputation& qc) {
 }
 
 void swapReconstruction(QuantumComputation& qc) {
-  auto dag = DAG(qc.getHighestPhysicalQubitIndex() + 1);
-
-  for (auto& it : qc) {
-    if (!it->isStandardOperation()) {
-      addToDag(dag, &it);
+  const auto isCX = [](const Operation& op) {
+    return op.isStandardOperation() && op.getType() == X &&
+           op.getNcontrols() == 1U &&
+           op.getControls().begin()->type == Control::Type::Pos;
+  };
+  auto dag = DAG(qc.getHighestPhysicalQubitIndex() + 1U);
+  for (auto& op : qc) {
+    if (!isCX(*op)) {
+      addToDag(dag, &op);
       continue;
     }
 
-    // Operation is not a CNOT
-    if (it->getType() != X || it->getNcontrols() != 1 ||
-        it->getControls().begin()->type != Control::Type::Pos) {
-      addToDag(dag, &it);
+    const auto control = op->getControls().begin()->qubit;
+    const auto target = op->getTargets().front();
+    auto& controls = dag.at(control);
+    auto& targets = dag.at(target);
+    if (controls.empty() || targets.empty() ||
+        controls.back() != targets.back() || !isCX(**controls.back())) {
+      addToDag(dag, &op);
       continue;
     }
 
-    const Qubit control = it->getControls().begin()->qubit;
-    const Qubit target = it->getTargets().at(0);
-
-    // first operation
-    if (dag.at(control).empty() || dag.at(target).empty()) {
-      addToDag(dag, &it);
+    // Both wires point to the same CX, so only its direction can differ.
+    auto& previous = *controls.back();
+    if (control == previous->getControls().begin()->qubit) {
+      previous.reset();
+      op.reset();
+      controls.pop_back();
+      targets.pop_back();
       continue;
     }
 
-    auto* opC = dag.at(control).back();
-    auto* opT = dag.at(target).back();
-
-    // previous operation is not a CNOT
-    if ((*opC)->getType() != X || (*opC)->getNcontrols() != 1 ||
-        (*opC)->getControls().begin()->type != Control::Type::Pos ||
-        (*opT)->getType() != X || (*opT)->getNcontrols() != 1 ||
-        (*opT)->getControls().begin()->type != Control::Type::Pos) {
-      addToDag(dag, &it);
-      continue;
-    }
-
-    const auto opControl = (*opC)->getControls().begin()->qubit;
-    const auto opCtarget = (*opC)->getTargets().at(0);
-    const auto opTcontrol = (*opT)->getControls().begin()->qubit;
-    const auto opTtarget = (*opT)->getTargets().at(0);
-
-    // operation at control and target qubit are not the same
-    if (opControl != opTcontrol || opCtarget != opTtarget) {
-      addToDag(dag, &it);
-      continue;
-    }
-
-    if (control == opControl && target == opCtarget) {
-      // elimination
-      dag.at(control).pop_back();
-      dag.at(target).pop_back();
-      (*opC)->setGate(I);
-      (*opC)->clearControls();
-      it->setGate(I);
-      it->clearControls();
-    } else if (control == opCtarget && target == opControl) {
-      dag.at(control).pop_back();
-      dag.at(target).pop_back();
-
-      // replace with SWAP + CNOT
-      (*opC)->setGate(SWAP);
-      if (target > control) {
-        (*opC)->setTargets({control, target});
-      } else {
-        (*opC)->setTargets({target, control});
-      }
-      (*opC)->clearControls();
-      addToDag(dag, opC);
-
-      it->setTargets({control});
-      it->setControls({Control{target}});
-      addToDag(dag, &it);
-    } else {
-      addToDag(dag, &it);
-    }
+    const auto [first, second] = std::minmax(control, target);
+    previous->clearControls();
+    previous->setGate(SWAP);
+    previous->setTargets({first, second});
+    op->setTargets({control});
+    op->setControls({Control{target}});
+    addToDag(dag, &op);
   }
 
   removeOperations<I>(qc);
