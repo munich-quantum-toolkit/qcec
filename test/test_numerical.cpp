@@ -106,7 +106,7 @@ TEST_F(NumericalFailureFlowTest, ZeroComparisonProductIsInconclusive) {
   config.execution.numericalTolerance = 0.5;
   config.execution.runConstructionChecker = true;
   config.execution.runAlternatingChecker = false;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runZXChecker = false;
   config.optimizations.fuseSingleQubitGates = false;
   config.optimizations.reorderOperations = false;
@@ -137,7 +137,7 @@ TEST_F(NumericalFailureFlowTest, InconclusiveCheckersFinish) {
     config.execution.timeout = 10.;
     config.execution.numericalTolerance = 0.75;
     config.execution.runConstructionChecker = true;
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runZXChecker = false;
     auto manager = ec::EquivalenceCheckingManager(first, second, config);
     const auto start = std::chrono::steady_clock::now();
@@ -179,7 +179,7 @@ TEST_F(NumericalFailureFlowTest, InconclusiveCheckersAllowQueuedZX) {
   config.optimizations.fuseSingleQubitGates = false;
   config.execution.numericalTolerance = 0.75;
   config.execution.runConstructionChecker = true;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   auto manager = ec::EquivalenceCheckingManager(first, second, config);
   manager.run();
   EXPECT_TRUE(manager.getResults().consideredEquivalent());

@@ -40,7 +40,7 @@ protected:
   void SetUp() override {
     config.execution.runConstructionChecker = false;
     config.execution.runAlternatingChecker = false;
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runZXChecker = true;
   }
 
@@ -425,7 +425,7 @@ TEST_F(ZXTest, IdleQubit) {
 
   config.execution.runZXChecker = true;
   config.execution.nthreads = 1U;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);
@@ -461,7 +461,7 @@ TEST_F(ZXTest, TwoQubitRotations) {
   qc2.rx(-qc::PI_2, 1);
   config.execution.runZXChecker = true;
   config.execution.nthreads = 1U;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);
@@ -481,7 +481,7 @@ TEST_F(ZXTest, EmptyCircuitWithAncillas) {
 
   config.execution.runZXChecker = true;
   config.execution.nthreads = 1U;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);
@@ -509,7 +509,7 @@ TEST_F(ZXTest, EmptyCircuitWithAncillasAndGarbage) {
 
   config.execution.runZXChecker = true;
   config.execution.nthreads = 1U;
-  config.execution.runSimulationChecker = false;
+  config.simulation.maxSims = 0U;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);

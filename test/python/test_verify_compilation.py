@@ -85,7 +85,7 @@ def test_verify_compilation_with_multi_controlled_gates(optimization_level: int)
         original_circuit,
         compiled_circuit,
         optimization_level,
-        run_simulation_checker=False,
+        max_sims=0,
         run_zx_checker=False,
     )
     assert result.equivalence in {
@@ -100,7 +100,7 @@ def test_custom_compilation_profile(original_circuit: QuantumCircuit, tmp_path: 
     config = Configuration()
     config.execution.run_construction_checker = True
     config.execution.run_alternating_checker = False
-    config.execution.run_simulation_checker = False
+    config.simulation.max_sims = 0
     config.execution.run_zx_checker = False
     profile = tmp_path / "custom.profile"
     kwargs: ConfigurationOptions = {"profile": str(profile)} if as_keyword else {}
@@ -143,7 +143,7 @@ def test_extracted_profile_lifetime(
     config = Configuration()
     config.execution.run_construction_checker = True
     config.execution.run_alternating_checker = False
-    config.execution.run_simulation_checker = False
+    config.simulation.max_sims = 0
     config.execution.run_zx_checker = False
     if missing:
         with pytest.raises(ValueError, match="Error opening LUT file"):

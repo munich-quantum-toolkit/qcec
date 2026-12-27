@@ -127,7 +127,8 @@ TEST_P(SimpleCircuitIdentitiesTest, DefaultOptionsSequential) {
 
 TEST_P(SimpleCircuitIdentitiesTest, DefaultOptionsOnlySimulation) {
   ecm->disableAllCheckers();
-  ecm->getConfiguration().execution.runSimulationChecker = true;
+  ecm->getConfiguration().simulation.maxSims =
+      ec::Configuration::Simulation::computeMaxSims();
 
   EXPECT_NO_THROW(ecm->run(););
 

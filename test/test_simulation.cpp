@@ -28,7 +28,6 @@ protected:
   void SetUp() override {
     config.execution.runAlternatingChecker = false;
     config.execution.runConstructionChecker = false;
-    config.execution.runSimulationChecker = true;
     config.execution.runZXChecker = false;
     config.execution.nthreads = 1U;
 

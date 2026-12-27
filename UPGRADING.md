@@ -6,6 +6,17 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Simulation budget
+
+Replace `run_simulation_checker=False` with `max_sims=0` in Python and
+`config.execution.runSimulationChecker = false` with
+`config.simulation.maxSims = 0` in C++. In auto mode, a zero budget skips
+simulator setup. Remove the flag if you use the default positive budget.
+
+Restore a positive budget to enable simulations again, including after
+`disable_all_checkers()`. The explicit `simulation` method still requires a
+positive budget.
+
 ### Worker count
 
 Replace `parallel=False` with `nthreads=1` in Python and

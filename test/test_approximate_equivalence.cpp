@@ -33,7 +33,7 @@ protected:
   [[nodiscard]] static ec::Configuration configuration(const double threshold) {
     ec::Configuration config{};
     config.execution.nthreads = 1U;
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runAlternatingChecker =
         GetParam() == DDChecker::Alternating;
     config.execution.runConstructionChecker =
@@ -125,7 +125,7 @@ protected:
   static ec::Configuration validConfiguration() {
     ec::Configuration config{};
     config.execution.nthreads = 1U;
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runAlternatingChecker = true;
     config.execution.runConstructionChecker = false;
     config.execution.runZXChecker = false;
@@ -206,7 +206,7 @@ TEST_F(ApproximateConfigurationTest, RequiresDecisionDiagramChecker) {
   qc2.x(0);
   auto config = validConfiguration();
   config.execution.runAlternatingChecker = false;
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   config.execution.runZXChecker = true;
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
 
@@ -251,14 +251,14 @@ TEST_P(ApproximateDefaultFlowTest, DisablesUnsupportedCheckers) {
   config.execution.runConstructionChecker = GetParam();
   config.functionality.checkApproximateEquivalence = true;
   config.functionality.approximateCheckingThreshold = 0.51;
-  ASSERT_TRUE(config.execution.runSimulationChecker);
+  ASSERT_GT(config.simulation.maxSims, 0U);
   ASSERT_TRUE(config.execution.runZXChecker);
   auto manager = ec::EquivalenceCheckingManager(qc1, qc2, config);
 
   manager.run();
 
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::Equivalent);
-  EXPECT_FALSE(manager.getConfiguration().execution.runSimulationChecker);
+  EXPECT_EQ(manager.getConfiguration().simulation.maxSims, 0U);
   EXPECT_FALSE(manager.getConfiguration().execution.runZXChecker);
   EXPECT_EQ(manager.getResults().startedSimulations, 0U);
   EXPECT_EQ(manager.getResults().performedSimulations, 0U);

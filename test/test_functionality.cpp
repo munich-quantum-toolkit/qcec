@@ -49,9 +49,8 @@ protected:
     config.execution.nthreads = 1U;
     config.execution.runConstructionChecker = false;
     config.execution.runAlternatingChecker = false;
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runZXChecker = false;
-    config.simulation.maxSims = 16;
     config.application.constructionScheme =
         ec::ApplicationSchemeType::Sequential;
     config.application.simulationScheme = ec::ApplicationSchemeType::Sequential;
@@ -148,7 +147,7 @@ TEST_P(FunctionalityTest, Naive) {
 }
 
 TEST_P(FunctionalityTest, Simulation) {
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = 16U;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcAlternative, config);
   ecm.run();
@@ -157,7 +156,7 @@ TEST_P(FunctionalityTest, Simulation) {
 }
 
 TEST_P(FunctionalityTest, SimulationRandom1QBasis) {
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = 16U;
   config.simulation.stateType = ec::StateType::Random1QBasis;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcAlternative, config);
@@ -167,7 +166,7 @@ TEST_P(FunctionalityTest, SimulationRandom1QBasis) {
 }
 
 TEST_P(FunctionalityTest, SimulationStabilizer) {
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = 16U;
   config.simulation.stateType = ec::StateType::Stabilizer;
 
   ec::EquivalenceCheckingManager ecm(qcOriginal, qcAlternative, config);
@@ -177,7 +176,6 @@ TEST_P(FunctionalityTest, SimulationStabilizer) {
 }
 
 TEST_P(FunctionalityTest, SimulationParallel) {
-  config.execution.runSimulationChecker = true;
   config.execution.nthreads = std::thread::hardware_concurrency() + 1U;
   config.simulation.maxSims = std::thread::hardware_concurrency() + 1U;
 

@@ -35,11 +35,11 @@ public:
     std::size_t nthreads = std::max(2U, std::thread::hardware_concurrency());
     double timeout = 0.; // in seconds
 
-    /// Select one checker, or use the run*Checker flags and fallbacks in auto.
+    /// Select one checker, or use the checker flags and simulation budget in
+    /// auto.
     std::string method = "auto";
 
     bool runConstructionChecker = false;
-    bool runSimulationChecker = true;
     bool runAlternatingChecker = true;
     bool runZXChecker = true;
     bool runHSFChecker = false;
@@ -81,6 +81,7 @@ public:
   // configuration options for the simulation scheme
   struct Simulation {
     double fidelityThreshold = 1e-8;
+    /// A zero budget disables simulations in auto mode.
     std::size_t maxSims = computeMaxSims();
     StateType stateType = StateType::ComputationalBasis;
     std::size_t seed = 0U;

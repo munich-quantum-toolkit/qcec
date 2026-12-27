@@ -129,7 +129,5 @@ def test_routed_readout_with_offset_classical_bits(target_measured_state: bool) 
         with pytest.raises(RuntimeError, match="targeting the measured qubit"):
             verify(reference, routed, transform_dynamic_circuit=True)
     else:
-        result = verify(
-            reference, routed, transform_dynamic_circuit=True, run_simulation_checker=False, run_zx_checker=False
-        )
+        result = verify(reference, routed, transform_dynamic_circuit=True, max_sims=0, run_zx_checker=False)
         assert result.considered_equivalent()

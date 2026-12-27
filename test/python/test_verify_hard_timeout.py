@@ -40,7 +40,7 @@ def test_verify_with_hard_timeout(tmp_path: Path) -> None:
         path,
         deadline=5,
         nthreads=1,
-        run_simulation_checker=False,
+        max_sims=0,
         run_zx_checker=False,
         alternating_scheme=ApplicationScheme.one_to_one,
         state_type=StateType.computational_basis,

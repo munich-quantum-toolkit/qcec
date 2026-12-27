@@ -385,7 +385,7 @@ protected:
     qc1 = qc::QuantumComputation(nqubits, nqubits);
     qc2 = qc::QuantumComputation(nqubits, nqubits);
 
-    config.execution.runSimulationChecker = false;
+    config.simulation.maxSims = 0U;
     config.execution.runAlternatingChecker = false;
     config.execution.runConstructionChecker = false;
     config.execution.runZXChecker = false;
@@ -802,7 +802,7 @@ TEST_F(PartialEquivalenceTest, SimulationCheckerGarbageNotEquivalent) {
   qc2.setLogicalQubitGarbage(1);
 
   // partially equivalent circuits
-  config.execution.runSimulationChecker = true;
+  config.simulation.maxSims = ec::Configuration::Simulation::computeMaxSims();
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
   EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::ProbablyEquivalent);
