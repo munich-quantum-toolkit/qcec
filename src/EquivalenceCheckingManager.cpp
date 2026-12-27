@@ -612,7 +612,8 @@ EquivalenceCheckingManager::EquivalenceCheckingManager(
     // NOLINTNEXTLINE(modernize-pass-by-value)
     const qc::QuantumComputation& circ1, const qc::QuantumComputation& circ2,
     Configuration config)
-    : qc1(circ1), qc2(circ2), configuration(std::move(config)) {
+    : qc1(circ1), qc2(circ2), configuration(std::move(config)),
+      stateGenerator(configuration.simulation.seed) {
   const auto start = std::chrono::steady_clock::now();
 
   // set numeric tolerance used throughout the check
@@ -648,9 +649,6 @@ EquivalenceCheckingManager::EquivalenceCheckingManager(
       }
     }
   }
-
-  // initialize the stimuli generator
-  stateGenerator = StateGenerator(configuration.simulation.seed);
 
   const auto end = std::chrono::steady_clock::now();
   results.preprocessingTime =
