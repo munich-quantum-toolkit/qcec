@@ -25,8 +25,8 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.parametrize("method", ["alternating", "construction", "simulation", "zx", "hsf"])
-@pytest.mark.parametrize("parallel", [False, True])
-def test_explicit_method(method: str, parallel: bool) -> None:
+@pytest.mark.parametrize("nthreads", [1, 2])
+def test_explicit_method(method: str, nthreads: int) -> None:
     """Test that an explicit method overrides conflicting checker flags."""
     circuit = QuantumCircuit(2)
     circuit.h(0)
@@ -37,7 +37,7 @@ def test_explicit_method(method: str, parallel: bool) -> None:
         circuit,
         circuit,
         configuration=config,
-        parallel=parallel,
+        nthreads=nthreads,
         max_sims=2,
         run_construction_checker=True,
         run_simulation_checker=True,

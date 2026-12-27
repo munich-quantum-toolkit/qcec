@@ -56,12 +56,11 @@ allowing the slices and summands to be evaluated independently, as described in
 
 HSF is a standalone alternative to the alternating and construction checkers.
 When it is enabled, MQT QCEC disables those checkers; the simulation and
-ZX-calculus checkers are already disabled by approximate mode. The `parallel`
-option controls HSF's internal parallelism: when it is `False`, HSF uses one
-worker; when it is `True`, HSF uses up to `nthreads` workers. For $k$ cross-cut
-gates, it evaluates $2^k$ summands; although at most 63 decisions can be
-represented, the practical limit is typically much smaller. The checker is
-therefore intended for sufficiently shallow circuits with few cross-cut gates.
+ZX-calculus checkers are already disabled by approximate mode. HSF uses up to
+`nthreads` workers. Set `nthreads=1` for one worker. For $k$ cross-cut gates, it
+evaluates $2^k$ summands; although at most 63 decisions can be represented, the
+practical limit is typically much smaller. The checker is therefore intended for
+sufficiently shallow circuits with few cross-cut gates.
 
 HSF uses `trace_threshold` as its numerical tolerance for the projective
 distance. Within that tolerance, the trace phase distinguishes `equivalent` from

@@ -32,7 +32,7 @@ class ApproximateEquivalenceTest : public testing::TestWithParam<DDChecker> {
 protected:
   [[nodiscard]] static ec::Configuration configuration(const double threshold) {
     ec::Configuration config{};
-    config.execution.parallel = false;
+    config.execution.nthreads = 1U;
     config.execution.runSimulationChecker = false;
     config.execution.runAlternatingChecker =
         GetParam() == DDChecker::Alternating;
@@ -124,7 +124,7 @@ class ApproximateConfigurationTest : public testing::Test {
 protected:
   static ec::Configuration validConfiguration() {
     ec::Configuration config{};
-    config.execution.parallel = false;
+    config.execution.nthreads = 1U;
     config.execution.runSimulationChecker = false;
     config.execution.runAlternatingChecker = true;
     config.execution.runConstructionChecker = false;
@@ -246,8 +246,7 @@ TEST_P(ApproximateDefaultFlowTest, DisablesUnsupportedCheckers) {
   qc2.ry(dd::PI / 3., 0);
 
   auto config = ec::Configuration{};
-  config.execution.parallel = GetParam();
-  config.execution.nthreads = 2U;
+  config.execution.nthreads = GetParam() ? 2U : 1U;
   // Exercise the actual parallel flow with both supported DD checkers.
   config.execution.runConstructionChecker = GetParam();
   config.functionality.checkApproximateEquivalence = true;

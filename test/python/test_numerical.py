@@ -64,9 +64,9 @@ def test_construction_ghz_translation(
         assert manager.results.considered_equivalent()
 
 
-@pytest.mark.parametrize("parallel", [False, True])
+@pytest.mark.parametrize("nthreads", [1, 2])
 def test_ghz_non_equivalence_with_simulation(
-    ghz_circuits: tuple[QuantumCircuit, QuantumCircuit, QuantumCircuit], parallel: bool
+    ghz_circuits: tuple[QuantumCircuit, QuantumCircuit, QuantumCircuit], nthreads: int
 ) -> None:
     """Construction and simulation reject the modified GHZ circuit."""
     circuits = [load(circuit) for circuit in ghz_circuits[1:]]
@@ -74,8 +74,7 @@ def test_ghz_non_equivalence_with_simulation(
         for qubit in range(circuit.num_qubits):
             circuit.set_circuit_qubit_ancillary(qubit)
     config = Configuration()
-    config.execution.parallel = parallel
-    config.execution.nthreads = 2
+    config.execution.nthreads = nthreads
     config.execution.run_construction_checker = True
     config.execution.run_alternating_checker = False
     config.execution.run_zx_checker = False

@@ -189,7 +189,7 @@ def test_zx_ancilla_support() -> None:
         qc1,
         qc2,
         check_partial_equivalence=True,
-        parallel=False,
+        nthreads=1,
         run_alternating_checker=False,
         run_simulation_checker=False,
         run_zx_checker=True,

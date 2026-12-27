@@ -243,7 +243,7 @@ TEST_F(EqualityTest, GlobalPhaseSimulation) {
   config.execution.runConstructionChecker = false;
   config.execution.runZXChecker = false;
   config.execution.runSimulationChecker = true;
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
   ecm.run();
   const auto json = ecm.getResults().json();

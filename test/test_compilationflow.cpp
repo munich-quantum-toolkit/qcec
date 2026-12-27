@@ -162,7 +162,6 @@ TEST_P(CompilationFlowTest, EquivalenceCompilationFlow) {
 
 TEST_P(CompilationFlowTest, EquivalenceCompilationFlowParallel) {
   configuration.execution.runSimulationChecker = true;
-  configuration.execution.parallel = true;
 
   EquivalenceCheckingManager ecm(qcOriginal, qcTranspiled, configuration);
   ecm.run();

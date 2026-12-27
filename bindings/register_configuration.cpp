@@ -90,12 +90,8 @@ Defaults to :code:`auto`, which uses the :code:`run_*_checker` flags, checker fa
 Set :code:`alternating`, :code:`construction`, :code:`simulation`, :code:`zx`, or :code:`hsf` to run only that checker.
 An explicit method overrides the :code:`run_*_checker` flags without changing them and raises an error for unsupported circuits or configurations.)pb")
       .def_rw(
-          "parallel", &Configuration::Execution::parallel,
-          R"pb(Set whether execution should happen in parallel. Defaults to :code:`True`.)pb")
-
-      .def_rw(
           "nthreads", &Configuration::Execution::nthreads,
-          R"pb(Set the maximum number of threads to use. Defaults to the maximum number of available threads reported by the OS.)pb")
+          R"pb(Set the maximum number of workers. Use 1 for sequential execution. The default is the hardware concurrency, with a minimum of 2.)pb")
 
       .def_rw(
           "timeout", &Configuration::Execution::timeout,
@@ -145,7 +141,7 @@ Defaults to :code:`True` but arbitrary multi-controlled operations are only part
 
 Defaults to :code:`False`. Enabling it requires :attr:`~.Configuration.Functionality.check_approximate_equivalence` and makes HSF the sole checker.
 
-The :attr:`~.Configuration.Execution.parallel` option controls HSF's internal parallelism. When it is :code:`False`, HSF uses one worker; when it is :code:`True`, HSF uses up to :attr:`~.Configuration.Execution.nthreads` workers.
+HSF uses up to :attr:`~.Configuration.Execution.nthreads` workers.
 
 See :doc:`/approximate_equivalence_checking` for usage and limitations.)pb")
 

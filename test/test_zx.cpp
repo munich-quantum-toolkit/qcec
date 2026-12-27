@@ -38,7 +38,6 @@ protected:
   std::string testAlternativeDir = "./circuits/test/";
 
   void SetUp() override {
-    config.execution.parallel = true;
     config.execution.runConstructionChecker = false;
     config.execution.runAlternatingChecker = false;
     config.execution.runSimulationChecker = false;
@@ -264,7 +263,7 @@ TEST_F(ZXTest, ZXConfiguredForInvalidCircuitSequential) {
   auto qc = qc::QuantumComputation(4);
   qc.mcy({1, 2, 3}, 0);
 
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc, qc, config);
   ecm->run();
 
@@ -336,14 +335,14 @@ TEST_F(ZXTest, NonEquivalentAncillaryCircuit) {
   qcAlternative = qc::QuantumComputation(2);
   qcAlternative.x(0);
   qcAlternative.swap(0, 1);
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qcOriginal,
                                                          qcAlternative, config);
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
             ec::EquivalenceCriterion::NoInformation);
 
-  ecm->getConfiguration().execution.parallel = true;
+  ecm->getConfiguration().execution.nthreads = 2U;
   (*ecm).reset();
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
@@ -352,13 +351,13 @@ TEST_F(ZXTest, NonEquivalentAncillaryCircuit) {
   // ensure that enabling another checker allows to detect non-equivalence and
   // does not abort the computation.
   ecm->getConfiguration().execution.runAlternatingChecker = true;
-  ecm->getConfiguration().execution.parallel = false;
+  ecm->getConfiguration().execution.nthreads = 1U;
   (*ecm).reset();
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
             ec::EquivalenceCriterion::NotEquivalent);
 
-  ecm->getConfiguration().execution.parallel = true;
+  ecm->getConfiguration().execution.nthreads = 2U;
   (*ecm).reset();
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
@@ -374,14 +373,14 @@ TEST_F(ZXTest, NonEquivalentCircuit) {
   qcAlternative.x(0);
   qcAlternative.swap(0, 1);
   qcAlternative.z(0);
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   ecm = std::make_unique<ec::EquivalenceCheckingManager>(qcOriginal,
                                                          qcAlternative, config);
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
             ec::EquivalenceCriterion::ProbablyNotEquivalent);
 
-  ecm->getConfiguration().execution.parallel = true;
+  ecm->getConfiguration().execution.nthreads = 2U;
   (*ecm).reset();
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
@@ -390,13 +389,13 @@ TEST_F(ZXTest, NonEquivalentCircuit) {
   // ensure that enabling another checker allows to detect non-equivalence and
   // does not abort the computation.
   ecm->getConfiguration().execution.runAlternatingChecker = true;
-  ecm->getConfiguration().execution.parallel = false;
+  ecm->getConfiguration().execution.nthreads = 1U;
   (*ecm).reset();
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
             ec::EquivalenceCriterion::NotEquivalent);
 
-  ecm->getConfiguration().execution.parallel = true;
+  ecm->getConfiguration().execution.nthreads = 2U;
   (*ecm).reset();
   ecm->run();
   EXPECT_EQ(ecm->getResults().equivalence,
@@ -425,7 +424,7 @@ TEST_F(ZXTest, IdleQubit) {
   qc2.initializeIOMapping();
 
   config.execution.runZXChecker = true;
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   config.execution.runSimulationChecker = false;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
@@ -461,7 +460,7 @@ TEST_F(ZXTest, TwoQubitRotations) {
   qc2.rx(-qc::PI_2, 0);
   qc2.rx(-qc::PI_2, 1);
   config.execution.runZXChecker = true;
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   config.execution.runSimulationChecker = false;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
@@ -481,7 +480,7 @@ TEST_F(ZXTest, EmptyCircuitWithAncillas) {
   qc2.addAncillaryRegister(1);
 
   config.execution.runZXChecker = true;
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   config.execution.runSimulationChecker = false;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
@@ -509,7 +508,7 @@ TEST_F(ZXTest, EmptyCircuitWithAncillasAndGarbage) {
   qc2.setLogicalQubitGarbage(1);
 
   config.execution.runZXChecker = true;
-  config.execution.parallel = false;
+  config.execution.nthreads = 1U;
   config.execution.runSimulationChecker = false;
   config.execution.runAlternatingChecker = false;
   config.execution.runConstructionChecker = false;
