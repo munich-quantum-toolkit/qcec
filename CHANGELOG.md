@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Reduce manager setup time by seeding the simulation generator once
+  ([#1218]) ([**@burgholzer**])
 - ⚡ Fuse runs of single-qubit gates in linear time ([#1216])
   ([**@burgholzer**])
 - ⚡ Speed up preprocessing by removing final measurements in a single pass
@@ -438,6 +440,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1218]: https://github.com/munich-quantum-toolkit/qcec/pull/1218
 [#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217
 [#1216]: https://github.com/munich-quantum-toolkit/qcec/pull/1216
 [#1215]: https://github.com/munich-quantum-toolkit/qcec/pull/1215
