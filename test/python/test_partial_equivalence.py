@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 from qiskit import transpile
-from qiskit.circuit import QuantumCircuit
+from qiskit.circuit import AncillaRegister, QuantumCircuit
 from qiskit.providers.fake_provider import GenericBackendV2
 
 from mqt.qcec import verify
@@ -47,6 +47,27 @@ def test_configuration_pec(original_circuit: QuantumCircuit, alternative_circuit
     config.functionality.check_partial_equivalence = True
     result = verify(original_circuit, alternative_circuit, configuration=config)
     assert result.equivalence == EquivalenceCriterion.equivalent
+
+
+@pytest.mark.parametrize("garbage", [False, True])
+def test_ancillary_outputs(garbage: bool) -> None:
+    """The configuration records whether a change on an ancilla is observable."""
+    original = QuantumCircuit(1)
+    original.add_register(AncillaRegister(1))
+    original.h(0)
+    changed = original.copy()
+    changed.x(1)
+    config = Configuration()
+    result = verify(
+        original,
+        changed,
+        configuration=config,
+        method="construction",
+        check_partial_equivalence=True,
+        set_all_ancillae_garbage=garbage,
+    )
+    assert result.considered_equivalent() is garbage
+    assert config.json()["execution"]["set_all_ancillae_garbage"] is garbage
 
 
 def test_argument_pec(original_circuit: QuantumCircuit, alternative_circuit: QuantumCircuit) -> None:

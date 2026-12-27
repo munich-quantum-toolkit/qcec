@@ -43,6 +43,7 @@ class ConfigurationOptions(TypedDict, total=False):
     run_construction_checker: bool
     run_zx_checker: bool
     timeout: float
+    set_all_ancillae_garbage: bool
     # Functionality
     trace_threshold: float
     check_partial_equivalence: bool

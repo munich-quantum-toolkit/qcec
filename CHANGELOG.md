@@ -35,6 +35,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Include `set_all_ancillae_garbage` in configuration JSON and typed Python
+  options ([#1221]) ([**@burgholzer**])
 - 🐛 Preserve the phase of Y rotations and ignore numerical phase residue in the
   ZX checker ([#1212]) ([**@burgholzer**])
 - 🐛 Preserve explicit global phase gates during preprocessing and ZX conversion
@@ -440,6 +442,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1221]: https://github.com/munich-quantum-toolkit/qcec/pull/1221
 [#1218]: https://github.com/munich-quantum-toolkit/qcec/pull/1218
 [#1217]: https://github.com/munich-quantum-toolkit/qcec/pull/1217
 [#1216]: https://github.com/munich-quantum-toolkit/qcec/pull/1216

@@ -73,6 +73,7 @@ nlohmann::basic_json<> Configuration::json() const {
   exe["run_alternating_checker"] = execution.runAlternatingChecker;
   exe["run_zx_checker"] = execution.runZXChecker;
   exe["timeout"] = execution.timeout;
+  exe["set_all_ancillae_garbage"] = execution.setAllAncillaeGarbage;
 
   auto& opt = config["optimizations"];
   opt["fuse_consecutive_single_qubit_gates"] =
