@@ -87,10 +87,10 @@ void FunctionalityConstruction::addYPhase(ZXDiagram& diag,
                                           const PiExpression& phase,
                                           const Qubit target,
                                           std::vector<Vertex>& qubits) {
-  addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-  addZSpider(diag, target, qubits, phase + PiRational(1, 1));
-  addXSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
-  addZSpider(diag, target, qubits, PiExpression(PiRational(1, 1)));
+  // S X S† = Y. The basis change contributes no global phase.
+  addZSpider(diag, target, qubits, PiExpression(PiRational(-1, 2)));
+  addXSpider(diag, target, qubits, phase);
+  addZSpider(diag, target, qubits, PiExpression(PiRational(1, 2)));
 }
 
 void FunctionalityConstruction::addCnot(ZXDiagram& diag, const Qubit ctrl,
