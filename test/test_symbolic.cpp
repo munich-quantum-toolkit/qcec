@@ -62,6 +62,16 @@ TEST_F(SymbolicTest, GlobalPhaseWithoutTargets) {
   ecm.run();
   EXPECT_EQ(ecm.equivalence(),
             ec::EquivalenceCriterion::EquivalentUpToGlobalPhase);
+
+  // On a zero input, X P(x) X supplies exactly the same scalar.
+  symQc1.setLogicalQubitAncillary(0);
+  symQc2.setLogicalQubitAncillary(0);
+  symQc2.x(0);
+  symQc2.p(xMonom, 0);
+  symQc2.x(0);
+  ec::EquivalenceCheckingManager samePhase(symQc1, symQc2);
+  samePhase.run();
+  EXPECT_EQ(samePhase.equivalence(), ec::EquivalenceCriterion::Equivalent);
 }
 
 TEST_F(SymbolicTest, SymbolicNonEqu) {
