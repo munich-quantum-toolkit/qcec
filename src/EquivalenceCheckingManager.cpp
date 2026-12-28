@@ -528,9 +528,8 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
 }
 
 void EquivalenceCheckingManager::run() {
+  reset();
   done.store(false);
-
-  results.equivalence = EquivalenceCriterion::NoInformation;
 
   if (configuration.shouldRunChecker("hsf")) {
     const auto start = std::chrono::steady_clock::now();
@@ -639,8 +638,8 @@ EquivalenceCheckingManager::EquivalenceCheckingManager(
   }
 
   const auto end = std::chrono::steady_clock::now();
-  results.preprocessingTime =
-      std::chrono::duration<double>(end - start).count();
+  setupTime = std::chrono::duration<double>(end - start).count();
+  results.preprocessingTime = setupTime;
 }
 
 void EquivalenceCheckingManager::checkSequential() {
