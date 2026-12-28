@@ -13,6 +13,7 @@
 #include "EquivalenceCriterion.hpp"
 #include "checker/dd/DDConstructionChecker.hpp"
 #include "checker/dd/DDHybridSchrodingerFeynmanChecker.hpp"
+#include "dd/Package.hpp"
 #include "ir/Definitions.hpp"
 #include "ir/QuantumComputation.hpp"
 #include "ir/operations/Control.hpp"
@@ -498,6 +499,17 @@ TEST(HybridSchrodingerFeynmanTest,
       repeated, tiny, hsfConfiguration(0.9999 * std::sin(3.2e-6)));
   manager.run();
   EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+}
+
+TEST(HybridSchrodingerFeynmanTest, ResidualExceedsPackageWidth) {
+  // Both slices fit independently but the full residual does not.
+  constexpr auto width = dd::Package::MAX_POSSIBLE_QUBITS + 1U;
+  const auto identity = qc::QuantumComputation(width);
+  auto rotated = identity;
+  rotated.rx(1e-6, 0);
+  ec::DDHybridSchrodingerFeynmanChecker checker(identity, rotated,
+                                                hsfConfiguration(1e-8));
+  EXPECT_EQ(checker.run(), ec::EquivalenceCriterion::NoInformation);
 }
 
 TEST(HybridSchrodingerFeynmanTest, CancelsCommonOutputPermutations) {
