@@ -385,6 +385,12 @@ void EquivalenceCheckingManager::runOptimizationPasses() {
 }
 
 void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
+  if (!std::isfinite(configuration.functionality.traceThreshold) ||
+      configuration.functionality.traceThreshold < 0.) {
+    throw std::invalid_argument(
+        "The exact trace threshold must be finite and non-negative.");
+  }
+
   const auto& method = configuration.execution.method;
   if (method != "auto" && method != "alternating" && method != "construction" &&
       method != "simulation" && method != "zx" && method != "hsf") {
@@ -487,12 +493,6 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
   }
 
   if (configuration.shouldRunChecker("hsf")) {
-    if (!std::isfinite(configuration.functionality.traceThreshold) ||
-        configuration.functionality.traceThreshold < 0.) {
-      throw std::invalid_argument(
-          "The exact trace threshold must be finite and non-negative.");
-    }
-
     auto normalizedQc1 = qc1;
     auto normalizedQc2 = qc2;
     materializeRelativePermutation(normalizedQc1, normalizedQc2);
