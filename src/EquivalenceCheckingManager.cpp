@@ -19,6 +19,8 @@
 #include "checker/dd/simulation/StateType.hpp"
 #include "checker/zx/ZXChecker.hpp"
 #include "dd/ComplexNumbers.hpp"
+#include "dd/DDDefinitions.hpp"
+#include "dd/RealNumber.hpp"
 #include "ir/Definitions.hpp"
 #include "ir/Permutation.hpp"
 #include "ir/QuantumComputation.hpp"
@@ -39,6 +41,7 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <set>
+#include <shared_mutex>
 #include <stdexcept>
 #include <thread>
 #include <utility>
@@ -47,6 +50,30 @@
 namespace ec {
 
 namespace {
+// MQT Core 3.12 shares one tolerance across all DD packages and workers.
+class ScopedTolerance {
+  static inline std::shared_mutex mutex;
+  std::shared_lock<std::shared_mutex> shared{mutex};
+  std::unique_lock<std::shared_mutex> exclusive{mutex, std::defer_lock};
+  dd::fp previous{};
+
+public:
+  explicit ScopedTolerance(const dd::fp tolerance) {
+    if (tolerance != dd::RealNumber::eps) {
+      shared.unlock();
+      exclusive.lock();
+      previous = dd::RealNumber::eps;
+      dd::ComplexNumbers::setTolerance(tolerance);
+    }
+  }
+
+  ~ScopedTolerance() {
+    if (exclusive.owns_lock()) {
+      dd::RealNumber::eps = previous;
+    }
+  }
+};
+
 EquivalenceCriterion compareGlobalPhases(const qc::QuantumComputation& qc1,
                                          const qc::QuantumComputation& qc2,
                                          const double threshold) {
@@ -528,6 +555,7 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
 }
 
 void EquivalenceCheckingManager::run() {
+  const ScopedTolerance tolerance(configuration.execution.numericalTolerance);
   reset();
   done.store(false);
 
@@ -602,9 +630,6 @@ EquivalenceCheckingManager::EquivalenceCheckingManager(
     : qc1(circ1), qc2(circ2), configuration(std::move(config)),
       stateGenerator(configuration.simulation.seed) {
   const auto start = std::chrono::steady_clock::now();
-
-  // set numeric tolerance used throughout the check
-  dd::ComplexNumbers::setTolerance(configuration.execution.numericalTolerance);
 
   flattenCircuit(qc1);
   flattenCircuit(qc2);

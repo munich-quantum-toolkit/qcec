@@ -30,7 +30,9 @@ class Configuration {
 public:
   // configuration options for execution
   struct Execution {
-    dd::fp numericalTolerance = dd::RealNumber::eps;
+    // A concurrent check can temporarily change the MQT Core DD tolerance.
+    static inline const dd::fp DEFAULT_TOLERANCE = dd::RealNumber::eps;
+    dd::fp numericalTolerance = DEFAULT_TOLERANCE;
 
     std::size_t nthreads = std::max(2U, std::thread::hardware_concurrency());
     double timeout = 0.; // in seconds
