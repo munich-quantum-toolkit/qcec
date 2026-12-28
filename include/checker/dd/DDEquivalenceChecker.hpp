@@ -27,6 +27,11 @@
 #include <utility>
 
 namespace ec {
+/// Compare a relative unitary with identity in projective Hilbert-Schmidt
+/// distance.
+[[nodiscard]] bool withinProjectiveDistance(const dd::MatrixDD& matrix,
+                                            double eps);
+
 template <class DDType> class DDEquivalenceChecker : public EquivalenceChecker {
 public:
   DDEquivalenceChecker(
@@ -67,15 +72,6 @@ protected:
 
   /// Compare a relative unitary without ancillary input projection.
   EquivalenceCriterion compareUnitary(const dd::MatrixDD& functionality);
-
-  /**
-   * @brief Determine whether a functionality is within the configured
-   * projective Hilbert--Schmidt distance threshold of the identity.
-   * @param functionality The matrix decision diagram to check.
-   * @return Whether the distance is at most the configured threshold.
-   */
-  [[nodiscard]] bool projectiveHilbertSchmidtDistanceWithinThreshold(
-      const dd::MatrixDD& functionality) const;
 
   virtual void initializeTask(TaskManager<DDType>& taskManager);
   virtual void initialize();

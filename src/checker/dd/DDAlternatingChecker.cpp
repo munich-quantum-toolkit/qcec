@@ -309,10 +309,6 @@ EquivalenceCriterion DDAlternatingChecker::checkEquivalence() {
     return EquivalenceCriterion::Equivalent;
   }
 
-  if (configuration.functionality.checkApproximateEquivalence &&
-      projectiveHilbertSchmidtDistanceWithinThreshold(functionality)) {
-    return EquivalenceCriterion::Equivalent;
-  }
   return EquivalenceCriterion::NotEquivalent;
 }
 

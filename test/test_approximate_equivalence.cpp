@@ -15,6 +15,7 @@
 #include "ir/QuantumComputation.hpp"
 #include "ir/operations/Expression.hpp"
 
+#include <cmath>
 #include <cstdint>
 #include <gtest/gtest.h>
 #include <limits>
@@ -61,16 +62,17 @@ TEST_P(ApproximateEquivalenceTest, AcceptsDistanceBelowThreshold) {
 
 TEST_P(ApproximateEquivalenceTest, RejectsDistanceAboveThreshold) {
   auto qc1 = qc::QuantumComputation(1);
-  auto qc2 = qc::QuantumComputation(1);
   qc1.x(0);
-  qc2.x(0);
-  qc2.ry(dd::PI / 3., 0);
-
-  // D_HS(X, RY(pi/3) X) = sin(pi/6) = 0.5.
-  auto manager = ec::EquivalenceCheckingManager(qc1, qc2, configuration(0.49));
-  manager.run();
-
-  EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+  for (const auto angle : {dd::PI / 3., 1e-6}) {
+    auto qc2 = qc1;
+    qc2.ry(angle, 0);
+    // The normalized trace can round to one for the small rotation.
+    const auto distance = std::sin(angle / 2.);
+    auto manager = ec::EquivalenceCheckingManager(
+        qc1, qc2, configuration(0.98 * distance));
+    manager.run();
+    EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+  }
 }
 
 TEST_P(ApproximateEquivalenceTest, IncludesMaximumDistanceBoundary) {

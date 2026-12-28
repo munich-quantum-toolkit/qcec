@@ -34,13 +34,16 @@ Set `check_approximate_equivalence` to `True` to enable approximate checking.
 The `approximate_checking_threshold` option controls the accepted distance and
 defaults to `1e-8`. It must be finite and lie in the closed interval `[0, 1]`.
 
-The construction and alternating checkers compute the normalized trace using
-decision diagrams. At least one of these two checkers or the HSF checker
-described below must be enabled. The simulation checker compares individual
-output states, so its fidelity threshold does not represent the configured
-process distance; MQT QCEC disables it automatically in approximate mode. MQT
-QCEC also disables the ZX-calculus checker because it cannot establish
-approximate non-equivalence.
+The construction and alternating checkers compare the normalized Frobenius
+distance after removing global phase. They convert the projective threshold to
+$\epsilon \sqrt{2/(1 + \sqrt{1-\epsilon^2})}$. This avoids losing small
+differences when the trace magnitude rounds to one.
+
+At least one of these two checkers or the HSF checker described below must be
+enabled. The simulation checker compares individual output states, so its
+fidelity threshold does not represent the configured process distance. MQT QCEC
+disables it automatically in approximate mode. MQT QCEC also disables the
+ZX-calculus checker because it cannot establish approximate non-equivalence.
 
 Approximate checking currently supports fixed, full-unitary circuits for which
 no ancillary or garbage qubits remain after preprocessing. Parameterized
@@ -64,8 +67,11 @@ HSF uses `trace_threshold` as its numerical tolerance for the projective
 distance. Within that tolerance, the trace phase distinguishes `equivalent` from
 `equivalent_up_to_global_phase`. Outside it, only
 `approximate_checking_threshold` determines acceptance. Phase proximity alone
-never establishes equivalence. As with any floating-point trace calculation,
-distances near zero are limited by rounding error.
+never establishes equivalence. Near a decision boundary, rounding can hide a
+small rotation. HSF then repeats the sliced computation and adds the tensor
+products in a full-width decision diagram to check the residual. This can take
+more time and memory. HSF returns `no_information` if the width exceeds the
+package limit or the sum exceeds 1,048,576 nodes after an addition.
 
 Normal circuit optimization and layout processing still run before HSF. MQT QCEC
 normalizes initial layouts and cancels common output permutations. Only the

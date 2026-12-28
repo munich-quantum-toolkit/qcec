@@ -43,6 +43,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Reject small rotations above the projective distance threshold even when
+  the trace rounds to one ([#1234]) ([**@burgholzer**])
 - 🐛 Compare partial outputs correctly when circuits use different scratch wires
   ([#1230]) ([**@burgholzer**])
 - 🐛 Keep ancillary inputs at zero in all simulation methods, including when
@@ -464,6 +466,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1234]: https://github.com/munich-quantum-toolkit/qcec/pull/1234
 [#1233]: https://github.com/munich-quantum-toolkit/qcec/pull/1233
 [#1232]: https://github.com/munich-quantum-toolkit/qcec/pull/1232
 [#1231]: https://github.com/munich-quantum-toolkit/qcec/pull/1231

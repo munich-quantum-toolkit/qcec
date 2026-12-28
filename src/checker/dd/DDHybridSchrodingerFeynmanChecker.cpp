@@ -13,10 +13,13 @@
 #include "Configuration.hpp"
 #include "EquivalenceCriterion.hpp"
 #include "checker/EquivalenceChecker.hpp"
+#include "checker/dd/DDEquivalenceChecker.hpp"
 #include "dd/ComplexValue.hpp"
 #include "dd/DDDefinitions.hpp"
+#include "dd/Node.hpp"
 #include "dd/Operations.hpp"
 #include "dd/Package.hpp"
+#include "dd/RealNumber.hpp"
 #include "ir/Definitions.hpp"
 #include "ir/Permutation.hpp"
 #include "ir/QuantumComputation.hpp"
@@ -32,6 +35,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
@@ -70,8 +74,9 @@ public:
   Slice(Slice&&) = delete;
   Slice& operator=(Slice&&) = delete;
 
-  void apply(const dd::MatrixDD& gate) {
-    const auto next = dd.multiply(gate, matrix);
+  void apply(const dd::MatrixDD& gate) { replace(dd.multiply(gate, matrix)); }
+
+  void replace(const dd::MatrixDD& next) {
     dd.incRef(next);
     dd.decRef(matrix);
     matrix = next;
@@ -252,23 +257,20 @@ bool DDHybridSchrodingerFeynmanChecker::canHandle(
   }
 }
 
-std::optional<dd::ComplexValue>
-DDHybridSchrodingerFeynmanChecker::simulateSlicing(DDPackage& sliceDD,
-                                                   const std::uint64_t i) {
-  if (isDone()) {
-    return std::nullopt;
-  }
+std::pair<dd::MatrixDD, dd::MatrixDD>
+DDHybridSchrodingerFeynmanChecker::simulateSlicing(
+    DDPackage& sliceDD, const std::uint64_t i) const {
   Slice lower(sliceDD);
   Slice upper(sliceDD);
   for (const auto& op : operations) {
     if (isDone()) {
-      return std::nullopt;
+      break;
     }
     auto& target = op.upper ? upper : lower;
     if (op.crossControl) {
       auto& control = op.upper ? lower : upper;
       const bool value = (i & op.decisionMask) != 0U;
-      /// Select the physical control state independently of gate polarity.
+      // Select the physical control state independently of gate polarity.
       control.apply(sliceDD.makeGateDD(value ? ONE_PROJECTOR : ZERO_PROJECTOR,
                                        op.crossControl->qubit));
       if (value == (op.crossControl->type == qc::Control::Type::Pos)) {
@@ -277,22 +279,13 @@ DDHybridSchrodingerFeynmanChecker::simulateSlicing(DDPackage& sliceDD,
     } else {
       target.apply(dd::getDD(op.operation, sliceDD));
     }
-    /// A zero slice annihilates this summand, regardless of the remaining
-    /// gates.
+    // A zero slice annihilates this summand.
     if (lower.matrix.isZeroTerminal() || upper.matrix.isZeroTerminal()) {
-      return dd::ComplexValue{};
+      break;
     }
     sliceDD.garbageCollect();
   }
-  if (isDone()) {
-    return std::nullopt;
-  }
-  const auto traceLower = sliceDD.trace(lower.matrix, splitQubit);
-  const auto traceUpper = sliceDD.trace(upper.matrix, nqubits - splitQubit);
-  if (isDone()) {
-    return std::nullopt;
-  }
-  return traceLower * traceUpper;
+  return {lower.matrix, upper.matrix};
 }
 
 EquivalenceCriterion DDHybridSchrodingerFeynmanChecker::run() {
@@ -339,11 +332,14 @@ EquivalenceCriterion DDHybridSchrodingerFeynmanChecker::checkEquivalence() {
               break;
             }
 
-            const auto result = simulateSlicing(*sliceDD, control);
-            if (!result.has_value()) {
+            const auto [lower, upper] = simulateSlicing(*sliceDD, control);
+            if (isDone()) {
               break;
             }
-            localTrace += *result;
+            if (!lower.isZeroTerminal() && !upper.isZeroTerminal()) {
+              localTrace += sliceDD->trace(lower, splitQubit) *
+                            sliceDD->trace(upper, nqubits - splitQubit);
+            }
             sliceDD->garbageCollect();
           }
           partialTraces.at(worker) = localTrace;
@@ -372,22 +368,60 @@ EquivalenceCriterion DDHybridSchrodingerFeynmanChecker::checkEquivalence() {
     trace += partialTrace;
   }
   const auto exactThreshold = configuration.functionality.traceThreshold;
-  /// MQT Core returns the trace normalized by the matrix dimension. Clamp small
-  /// floating-point excursions before evaluating the projective
-  /// Hilbert--Schmidt distance D_HS^2 = 1 - |Tr(U V^dagger) / d|^2. Evaluate
-  /// this phase-invariant quantity before restoring the circuit global phase.
-  const auto normalizedOverlapSquared = std::clamp(trace.mag2(), 0., 1.);
-  const auto distanceSquared = 1. - normalizedOverlapSquared;
+  const auto overlap = trace.mag2();
+  if (!std::isfinite(overlap)) {
+    return EquivalenceCriterion::NoInformation;
+  }
+  const auto distanceSquared = 1. - std::min(overlap, 1.);
   trace = trace * dd::ComplexValue{std::cos(globalPhaseDifference),
                                    std::sin(globalPhaseDifference)};
   const auto differenceToOneSquared =
       ((trace.r - 1.) * (trace.r - 1.)) + (trace.i * trace.i);
   const auto approximateThreshold =
       configuration.functionality.approximateCheckingThreshold;
-  const auto equivalentUpToGlobalPhase =
+  auto equivalentUpToGlobalPhase =
       distanceSquared <= exactThreshold * exactThreshold;
-  const auto approximatelyEquivalent =
+  auto approximatelyEquivalent =
       distanceSquared <= approximateThreshold * approximateThreshold;
+  // Allow for rounding in the slice products and the sum of their traces.
+  constexpr auto roundoff = std::numeric_limits<double>::epsilon();
+  const auto productError = static_cast<double>(operations.size() + nqubits) *
+                            std::max(dd::RealNumber::eps, roundoff);
+  const auto sumError = static_cast<double>(maxControl) * roundoff;
+  const auto uncertainty = 2. * (productError + sumError);
+  const auto nearBoundary = [&](const double threshold) {
+    return std::abs(distanceSquared - (threshold * threshold)) <= uncertainty;
+  };
+  if (nearBoundary(exactThreshold) || nearBoundary(approximateThreshold)) {
+    if (nqubits > DDPackage::MAX_POSSIBLE_QUBITS) {
+      return EquivalenceCriterion::NoInformation;
+    }
+    auto package = std::make_unique<DDPackage>(nqubits);
+    Slice sum(*package);
+    sum.replace(dd::MatrixDD::zero());
+    for (std::uint64_t i = 0; i < maxControl; ++i) {
+      const auto [lower, upper] = simulateSlicing(*package, i);
+      if (isDone()) {
+        return EquivalenceCriterion::NoInformation;
+      }
+      const auto term = package->kronecker(upper, lower, splitQubit);
+      sum.replace(package->add(sum.matrix, term));
+      package->garbageCollect();
+      // Stop retaining the sum when it grows too large for a sliced check.
+      if (package->mUniqueTable.getNumEntries() > MAX_SUM_NODES &&
+          sum.matrix.size() > MAX_SUM_NODES) {
+        return EquivalenceCriterion::NoInformation;
+      }
+    }
+    if (isDone() || sum.matrix.isZeroTerminal()) {
+      return EquivalenceCriterion::NoInformation;
+    }
+    equivalentUpToGlobalPhase =
+        withinProjectiveDistance(sum.matrix, exactThreshold);
+    approximatelyEquivalent =
+        !equivalentUpToGlobalPhase && approximateThreshold > exactThreshold &&
+        withinProjectiveDistance(sum.matrix, approximateThreshold);
+  }
   auto result = EquivalenceCriterion::NotEquivalent;
   if (equivalentUpToGlobalPhase) {
     result = differenceToOneSquared <= exactThreshold * exactThreshold

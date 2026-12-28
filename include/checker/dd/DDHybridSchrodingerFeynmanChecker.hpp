@@ -13,7 +13,7 @@
 #include "Configuration.hpp"
 #include "EquivalenceCriterion.hpp"
 #include "checker/EquivalenceChecker.hpp"
-#include "dd/ComplexValue.hpp"
+#include "dd/Node.hpp"
 #include "dd/Package_fwd.hpp"
 #include "ir/Definitions.hpp"
 #include "ir/QuantumComputation.hpp"
@@ -24,6 +24,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace ec {
@@ -87,6 +88,7 @@ public:
 
 private:
   static constexpr std::size_t MAX_DECISIONS = 63U;
+  static constexpr std::size_t MAX_SUM_NODES = 1U << 20U;
 
   class Slice;
   using DDPackage = dd::Package;
@@ -109,8 +111,8 @@ private:
   [[nodiscard]] static std::size_t
   countDecisions(const qc::QuantumComputation& circuit);
 
-  [[nodiscard]] std::optional<dd::ComplexValue>
-  simulateSlicing(DDPackage& sliceDD, std::uint64_t i);
+  [[nodiscard]] std::pair<dd::MatrixDD, dd::MatrixDD>
+  simulateSlicing(DDPackage& sliceDD, std::uint64_t i) const;
 };
 
 } // namespace ec
