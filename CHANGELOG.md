@@ -37,6 +37,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Compare partial outputs correctly when circuits use different scratch wires
+  ([#1230]) ([**@burgholzer**])
 - 🐛 Keep ancillary inputs at zero in all simulation methods, including when
   they precede data wires ([#1229]) ([**@burgholzer**])
 - 🐛 Isolate the numerical tolerance of each equivalence check ([#1228])
@@ -456,6 +458,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1230]: https://github.com/munich-quantum-toolkit/qcec/pull/1230
 [#1229]: https://github.com/munich-quantum-toolkit/qcec/pull/1229
 [#1228]: https://github.com/munich-quantum-toolkit/qcec/pull/1228
 [#1227]: https://github.com/munich-quantum-toolkit/qcec/pull/1227

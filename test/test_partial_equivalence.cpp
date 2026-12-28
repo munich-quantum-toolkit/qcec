@@ -452,6 +452,28 @@ TEST_F(PartialEquivalenceTest, AncillaryInputCoherence) {
   EXPECT_EQ(before.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
 }
 
+TEST_F(PartialEquivalenceTest, DifferentScratchWires) {
+  config.execution.method = "alternating";
+  config.execution.setAllAncillaeGarbage = true;
+  qc1.setLogicalQubitAncillary(1);
+  qc1.setLogicalQubitAncillary(2);
+  qc2 = qc1;
+  qc1.cx(0, 1);
+  qc2.cx(0, 2);
+  qc1.h(0);
+  qc2.h(0);
+
+  // Copying the input to either scratch wire makes the readout uniform.
+  ec::EquivalenceCheckingManager same(qc1, qc2, config);
+  same.run();
+  EXPECT_EQ(same.equivalence(), ec::EquivalenceCriterion::Equivalent);
+
+  qc2.h(0);
+  ec::EquivalenceCheckingManager different(qc1, qc2, config);
+  different.run();
+  EXPECT_EQ(different.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+}
+
 TEST_F(PartialEquivalenceTest, IgnoresOnlyCommonGarbage) {
   config.optimizations.fuseSingleQubitGates = false;
   for (const auto alternating : {false, true}) {

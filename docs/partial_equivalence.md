@@ -99,8 +99,11 @@ when the `check_partial_equivalence` option is set to `True`.
 2. **Alternating Equivalence Checker:** The checker applies the circuits from
    opposite sides to construct their relative functionality. Without ancillary
    inputs, it uses the same measured-output block comparison as the construction
-   checker. Ancillary inputs require each common ancillary qubit to be idle in
-   at least one circuit and use structural comparisons.
+   checker. With ancillary inputs, each common ancillary qubit must be idle in
+   at least one circuit. For the input maps $A$ and $B$, the checker forms
+   $M = A B^\dagger$ and compares the measurement effects of $M$ and
+   $M^\dagger M = B B^\dagger$. This preserves the distance between the effects
+   of $A$ and $B$.
 
 3. **Simulation Equivalence Checker:** The simulation checker computes a
    representation of the state vector resulting from simulating the circuit with
