@@ -97,6 +97,25 @@ TYPED_TEST(NumericalFailureTest, ZeroStateIsInconclusive) {
   }
 }
 
+TEST_F(NumericalFailureFlowTest, ManagersKeepTheirOwnTolerance) {
+  const auto identity = qc::QuantumComputation(1);
+  auto rotated = identity;
+  rotated.rx(1e-4, 0);
+  ec::Configuration config;
+  config.execution.method = "alternating";
+  ec::EquivalenceCheckingManager strict(identity, rotated, config);
+  config.execution.numericalTolerance = 1e-3;
+  ec::EquivalenceCheckingManager loose(identity, rotated, config);
+
+  strict.run();
+  EXPECT_EQ(strict.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+  loose.run();
+  EXPECT_EQ(loose.equivalence(), ec::EquivalenceCriterion::Equivalent);
+  EXPECT_EQ(dd::RealNumber::eps, tolerance);
+  strict.run();
+  EXPECT_EQ(strict.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+}
+
 TEST_F(NumericalFailureFlowTest, RejectsInvalidTraceThreshold) {
   const auto identity = qc::QuantumComputation(1);
   auto flipped = identity;

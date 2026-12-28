@@ -37,6 +37,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Isolate the numerical tolerance of each equivalence check ([#1228])
+  ([**@burgholzer**])
 - 🐛 Reset simulation counts and checker results on each manager run ([#1227])
   ([**@burgholzer**])
 - 🐛 Reject negative and nonfinite trace thresholds for all methods ([#1226])
@@ -452,6 +454,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1228]: https://github.com/munich-quantum-toolkit/qcec/pull/1228
 [#1227]: https://github.com/munich-quantum-toolkit/qcec/pull/1227
 [#1226]: https://github.com/munich-quantum-toolkit/qcec/pull/1226
 [#1225]: https://github.com/munich-quantum-toolkit/qcec/pull/1225
