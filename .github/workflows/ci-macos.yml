@@ -15,29 +15,23 @@ concurrency:
 permissions: {}
 
 jobs:
-  change-detection:
+  change-detection-macos:
     name: 🔍 macOS changes
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@13350d1839a72acdcc87c1b12a9239faf5899b5d # v3.1.2
     with:
       extend-default-filters: |
         {
-          "cpp-tests": [
-            ".github/workflows/{CI,ci-macos,cpp-*,live-tests}.yml"
-          ],
+          "cpp-tests": [".github/workflows/ci-macos.yml"],
           "python-tests": [".github/workflows/ci-macos.yml"],
-          "cd": [
-            ".github/workflows/{ci,CI,ci-macos,CD}.yml",
-            "pyproject.toml",
-            "test/python/test_{init,main}.py"
-          ]
+          "cd": [".github/workflows/ci-macos.yml"]
         }
     permissions:
       pull-requests: read
 
   cpp-tests-macos:
     name: 🇨 Test 🍎 (advisory)
-    needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-cpp-tests)
+    needs: change-detection-macos
+    if: fromJSON(needs.change-detection-macos.outputs.run-cpp-tests)
     strategy:
       fail-fast: false
       matrix:
@@ -58,8 +52,8 @@ jobs:
 
   python-tests-macos:
     name: 🐍 Test 🍎 (advisory)
-    needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-python-tests)
+    needs: change-detection-macos
+    if: fromJSON(needs.change-detection-macos.outputs.run-python-tests)
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-tests.yml@13350d1839a72acdcc87c1b12a9239faf5899b5d # v3.1.2
     with:
       runs-on: macos-26
@@ -70,8 +64,8 @@ jobs:
 
   packaging-macos:
     name: 🐍 Packaging 🍎 (advisory)
-    needs: change-detection
-    if: fromJSON(needs.change-detection.outputs.run-cd)
+    needs: change-detection-macos
+    if: fromJSON(needs.change-detection-macos.outputs.run-cd)
     uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-packaging-cibuildwheel.yml@13350d1839a72acdcc87c1b12a9239faf5899b5d # v3.1.2
     with:
       runners: '["macos-26"]'
