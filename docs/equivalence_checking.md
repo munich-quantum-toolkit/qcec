@@ -265,7 +265,8 @@ the preprocessed circuits or configuration. In particular:
 
 - Unbound parameters require `"auto"` or `"zx"`. Explicit ZX does not
   instantiate parameters if the symbolic check is inconclusive.
-- Alternating checking cannot handle an ancilla used by both circuits.
+- Alternating checking supports an ancilla used by both circuits only for
+  partial equivalence with matching ancillary input positions.
 - ZX checking requires supported gates and matching ancillary input positions.
   It compares all outputs and does not support partial or approximate
   equivalence checking.

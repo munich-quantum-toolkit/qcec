@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ✨ Allow both circuits to use the same ancillary inputs during alternating
+  partial verification ([#1231]) ([**@burgholzer**])
 - ⚡ Schedule each gate from the dependencies on its wires to speed up operation
   reordering ([#1222]) ([**@burgholzer**])
 - ⚡ Reduce manager setup time by seeding the simulation generator once
@@ -458,6 +460,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1231]: https://github.com/munich-quantum-toolkit/qcec/pull/1231
 [#1230]: https://github.com/munich-quantum-toolkit/qcec/pull/1230
 [#1229]: https://github.com/munich-quantum-toolkit/qcec/pull/1229
 [#1228]: https://github.com/munich-quantum-toolkit/qcec/pull/1228

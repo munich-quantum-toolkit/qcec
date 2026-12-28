@@ -32,11 +32,10 @@ public:
 
   void json(nlohmann::json& j) const override;
 
-  /// a function to determine whether the alternating checker can handle
-  /// checking both circuits. In particular, it checks whether both circuits
-  /// contain non-idle ancillaries.
+  /// Check whether the alternating method supports the ancillary inputs.
   static bool canHandle(const qc::QuantumComputation& qc1,
-                        const qc::QuantumComputation& qc2);
+                        const qc::QuantumComputation& qc2,
+                        bool partial = false);
 
 private:
   dd::MatrixDD functionality{};

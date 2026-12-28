@@ -438,29 +438,25 @@ TEST_F(EqualityTest, AutomaticSwitchToConstructionChecker) {
   qc1.x(1);
   qc2.z(1);
 
-  // setup default configuration
+  // The full check still requires construction.
   config = ec::Configuration{};
-  config.functionality.checkPartialEquivalence = true;
-  // clang-tidy is having an aneurysm here and suggests to use const.
-  // NOLINTNEXTLINE(misc-const-correctness)
   ec::EquivalenceCheckingManager ecm(qc1, qc2, config);
-
-  // Automatic selection falls back when execution starts.
   ecm.run();
-  const auto runConfig = ecm.getConfiguration();
-  EXPECT_TRUE(runConfig.execution.runConstructionChecker);
-  EXPECT_FALSE(runConfig.execution.runAlternatingChecker);
+  EXPECT_TRUE(ecm.getConfiguration().execution.runConstructionChecker);
+  EXPECT_FALSE(ecm.getConfiguration().execution.runAlternatingChecker);
+  EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
 
-  // both circuits should be partially equivalent since their action only
-  // differs on an ancillary and garbage qubit
-  const auto result = ecm.equivalence();
-  EXPECT_EQ(result, ec::EquivalenceCriterion::Equivalent);
-
-  // An explicit selection rejects unsupported circuits before scheduling.
-  ecm.reset();
   auto& conf = ecm.getConfiguration();
   conf.execution.method = "alternating";
   EXPECT_THROW(ecm.run(), std::invalid_argument);
+
+  ec::DDAlternatingChecker checker(qc1, qc2, conf);
+  EXPECT_THROW(checker.run(), std::invalid_argument);
+
+  // The measured output agrees even though both circuits use the ancilla.
+  conf.functionality.checkPartialEquivalence = true;
+  ecm.run();
+  EXPECT_EQ(ecm.equivalence(), ec::EquivalenceCriterion::Equivalent);
 }
 
 TEST_F(EqualityTest, ExceptionInParallelThread) {
