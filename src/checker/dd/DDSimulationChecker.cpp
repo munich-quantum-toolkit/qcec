@@ -16,9 +16,12 @@
 #include "checker/dd/DDPackageConfigs.hpp"
 #include "checker/dd/TaskManager.hpp"
 #include "checker/dd/simulation/StateGenerator.hpp"
+#include "dd/Operations.hpp"
 #include "dd/StateGeneration.hpp"
+#include "ir/Definitions.hpp"
 #include "ir/QuantumComputation.hpp"
 
+#include <algorithm>
 #include <nlohmann/json.hpp>
 #include <utility>
 
@@ -56,6 +59,16 @@ void DDSimulationChecker::setRandomInitialState(StateGenerator& generator) {
 
   initialState =
       generator.generateRandomState(*dd, nqubits, nancillary, stateType);
+  if (nancillary != 0U && !std::ranges::is_sorted(qc1->getAncillary())) {
+    // The generator packs free inputs below all fixed inputs.
+    auto packed = qc1->initialLayout;
+    qc::Qubit free = 0;
+    auto fixed = static_cast<qc::Qubit>(nqubits - nancillary);
+    for (auto& [physical, logical] : packed) {
+      logical = qc1->logicalQubitIsAncillary(logical) ? fixed++ : free++;
+    }
+    dd::changePermutation(initialState, packed, qc1->initialLayout, *dd);
+  }
 }
 
 void DDSimulationChecker::json(nlohmann::basic_json<>& j) const {
