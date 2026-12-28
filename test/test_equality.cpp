@@ -450,6 +450,9 @@ TEST_F(EqualityTest, AutomaticSwitchToConstructionChecker) {
   conf.execution.method = "alternating";
   EXPECT_THROW(ecm.run(), std::invalid_argument);
 
+  ec::DDAlternatingChecker checker(qc1, qc2, conf);
+  EXPECT_THROW(checker.run(), std::invalid_argument);
+
   // The measured output agrees even though both circuits use the ancilla.
   conf.functionality.checkPartialEquivalence = true;
   ecm.run();
