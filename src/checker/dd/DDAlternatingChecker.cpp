@@ -294,23 +294,16 @@ EquivalenceCriterion DDAlternatingChecker::checkEquivalence() {
     return compareUnitary(functionality);
   }
 
-  std::vector<bool> garbage(nqubits);
-  for (qc::Qubit q = 0U; q < nqubits; ++q) {
-    garbage[static_cast<std::size_t>(q)] =
-        qc1->logicalQubitIsGarbage(q) && qc2->logicalQubitIsGarbage(q);
+  if (configuration.functionality.checkPartialEquivalence) {
+    // For isometries A and B, the miter M = A B† satisfies M† M = B B†.
+    // The effects of M and M† M are those of A and B conjugated by B.
+    const auto support =
+        dd->multiply(dd->conjugateTranspose(functionality), functionality);
+    return equals(functionality, support);
   }
-  // First check exact equivalence using the regular numerical tolerance. This
-  // preserves the distinction between exact equivalence and exact equivalence
-  // up to a global phase in approximate mode.
-  const bool isClose =
-      configuration.functionality.checkPartialEquivalence
-          ? dd->isCloseToIdentity(functionality,
-                                  configuration.functionality.traceThreshold,
-                                  garbage, false)
-          : dd->isCloseToIdentity(functionality,
-                                  configuration.functionality.traceThreshold);
 
-  if (isClose) {
+  if (dd->isCloseToIdentity(functionality,
+                            configuration.functionality.traceThreshold)) {
     // whenever the top edge weight is not one, both decision diagrams are only
     // equivalent up to a global phase
     if (!functionality.w.approximatelyEquals(dd::Complex::one())) {
