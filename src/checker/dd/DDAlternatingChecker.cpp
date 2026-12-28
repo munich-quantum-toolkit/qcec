@@ -27,6 +27,7 @@
 #include <cassert>
 #include <cstddef>
 #include <nlohmann/json.hpp>
+#include <ranges>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -63,6 +64,7 @@ struct Frontier {
   struct Gate {
     const qc::Operation* op;
     qc::Targets wires;
+    std::size_t hits = 0;
   };
 
   const qc::Permutation* layout;
@@ -151,20 +153,24 @@ struct Frontier {
                     const EquivalenceChecker& checker, const bool inverse) {
     auto block = dd::MatrixDD::one();
     while (!checker.isDone()) {
-      // Only pass disjoint gates. A gate must lead every wire it touches.
-      const auto wire = std::ranges::find_if(wires, [&](auto q) {
-        if (pending[q].empty()) {
-          return false;
+      // Count the stacks led by each candidate. Keep the first ready wire.
+      auto i = gates.size();
+      for (const auto q : wires) {
+        if (!pending[q].empty()) {
+          gates[pending[q].back()].hits = 0;
         }
-        const auto i = pending[q].back();
-        return ready(i) && std::ranges::all_of(gates[i].wires, [&](auto p) {
-                 return std::ranges::find(wires, p) != wires.end();
-               });
-      });
-      if (wire == wires.end()) {
+      }
+      for (const auto q : std::views::reverse(wires)) {
+        if (!pending[q].empty()) {
+          const auto k = pending[q].back();
+          if (++gates[k].hits == gates[k].wires.size()) {
+            i = k;
+          }
+        }
+      }
+      if (i == gates.size()) {
         break;
       }
-      const auto i = pending[*wire].back();
       const auto matrix = dd::getDD(*gates[i].op, package, *layout, inverse);
       block = inverse ? package.multiply(block, matrix)
                       : package.multiply(matrix, block);

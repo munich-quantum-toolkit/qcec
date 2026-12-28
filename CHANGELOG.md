@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Avoid repeated wire scans when scheduling wide gates ([#1232])
+  ([**@burgholzer**])
 - ✨ Allow both circuits to use the same ancillary inputs during alternating
   partial verification ([#1231]) ([**@burgholzer**])
 - ⚡ Schedule each gate from the dependencies on its wires to speed up operation
@@ -460,6 +462,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1232]: https://github.com/munich-quantum-toolkit/qcec/pull/1232
 [#1231]: https://github.com/munich-quantum-toolkit/qcec/pull/1231
 [#1230]: https://github.com/munich-quantum-toolkit/qcec/pull/1230
 [#1229]: https://github.com/munich-quantum-toolkit/qcec/pull/1229
