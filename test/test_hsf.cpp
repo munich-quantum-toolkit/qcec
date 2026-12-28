@@ -471,19 +471,33 @@ TEST(HybridSchrodingerFeynmanTest,
     auto rotated = original;
     rotated.rz(1e-4, 0);
     rotated.gphase(phase);
-    for (const auto threshold : {0., 1e-8, 1e-4}) {
-      SCOPED_TRACE(testing::Message()
-                   << "phase=" << phase << ", threshold=" << threshold);
-      auto manager = ec::EquivalenceCheckingManager(
-          original, rotated, hsfConfiguration(threshold));
-      manager.run();
-      /// D_HS = sin(5e-5), whereas the trace differs from 1 by only 1.25e-9.
-      EXPECT_EQ(manager.equivalence(),
-                threshold < std::sin(5e-5)
-                    ? ec::EquivalenceCriterion::NotEquivalent
-                    : ec::EquivalenceCriterion::Equivalent);
+    auto controlled = original;
+    controlled.crx(1e-6, 0, 1);
+    controlled.gphase(phase);
+    for (const auto* circuit : {&rotated, &controlled}) {
+      for (const auto threshold : {0., 1e-8, 1e-4}) {
+        auto manager = ec::EquivalenceCheckingManager(
+            original, *circuit, hsfConfiguration(threshold));
+        manager.run();
+        // Both distances lie strictly between 1e-8 and 1e-4.
+        EXPECT_EQ(manager.equivalence(),
+                  threshold < 1e-4 ? ec::EquivalenceCriterion::NotEquivalent
+                                   : ec::EquivalenceCriterion::Equivalent);
+      }
     }
   }
+
+  // Rounding accumulates even when the trace stays below one.
+  auto repeated = qc::QuantumComputation(2);
+  repeated.x(1);
+  auto tiny = repeated;
+  for (int i = 0; i < 32; ++i) {
+    tiny.rx(2e-7, 0);
+  }
+  auto manager = ec::EquivalenceCheckingManager(
+      repeated, tiny, hsfConfiguration(0.9999 * std::sin(3.2e-6)));
+  manager.run();
+  EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
 }
 
 TEST(HybridSchrodingerFeynmanTest, CancelsCommonOutputPermutations) {
