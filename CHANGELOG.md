@@ -37,6 +37,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Preserve the global phase of a rotation on a fixed ancillary input in the
+  ZX checker ([#1225]) ([**@burgholzer**])
 - 🐛 Prevent a crash when circuits of different widths share an idle wire
   ([#1224]) ([**@burgholzer**])
 - 🐛 Include `set_all_ancillae_garbage` in configuration JSON and typed Python
@@ -446,6 +448,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1225]: https://github.com/munich-quantum-toolkit/qcec/pull/1225
 [#1224]: https://github.com/munich-quantum-toolkit/qcec/pull/1224
 [#1222]: https://github.com/munich-quantum-toolkit/qcec/pull/1222
 [#1221]: https://github.com/munich-quantum-toolkit/qcec/pull/1221

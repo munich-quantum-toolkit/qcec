@@ -157,22 +157,19 @@ void localComp(ZXDiagram& diag, const Vertex v) { // TODO:scalars
 }
 
 bool checkPivotPauli(const ZXDiagram& diag, const Vertex v0, const Vertex v1) {
-  const auto v0Data = diag.getVData(v0).value_or(VertexData{
-      .col = 0,
-      .qubit = 0,
-      .phase = PiExpression(),
-      .type = VertexType::X,
-  });
-  const auto v1Data = diag.getVData(v1).value_or(VertexData{
-      .col = 0,
-      .qubit = 0,
-      .phase = PiExpression(),
-      .type = VertexType::X,
-  });
+  const auto first = diag.getVData(v0);
+  const auto second = diag.getVData(v1);
+  if (!first || !second || first->type != VertexType::Z ||
+      second->type != VertexType::Z) {
+    return false;
+  }
 
-  if (v0Data.type != VertexType::Z || // maybe problem if there is a self-loop?
-      v1Data.type != VertexType::Z || !isPauli(diag, v0) ||
-      !isPauli(diag, v1)) {
+  // A Pauli leaf selects zero or one at its neighbor for any phase.
+  const bool p0 = isPauli(first->phase);
+  const bool p1 = isPauli(second->phase);
+  const bool canPivot = (p0 && p1) || (p0 && diag.degree(v0) == 1) ||
+                        (p1 && diag.degree(v1) == 1);
+  if (!canPivot) {
     return false;
   }
 
@@ -195,14 +192,13 @@ bool checkPivotPauli(const ZXDiagram& diag, const Vertex v0, const Vertex v1) {
   return std::ranges::all_of(v1Edges, isValidEdge);
 }
 
-void pivotPauli(ZXDiagram& diag, const Vertex v0,
-                const Vertex v1) { // TODO: phases
+void pivotPauli(ZXDiagram& diag, const Vertex v0, const Vertex v1) {
 
   const auto v0Phase = diag.phase(v0);
   const auto v1Phase = diag.phase(v1);
 
   if (!v0Phase.isZero() && !v1Phase.isZero()) {
-    diag.addGlobalPhase(PiExpression(PiRational(1, 1)));
+    diag.addGlobalPhase(isPauli(v0Phase) ? v1Phase : v0Phase);
   }
 
   const auto& v0Edges = diag.incidentEdges(v0);
