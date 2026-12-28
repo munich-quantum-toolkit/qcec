@@ -37,6 +37,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Reset simulation counts and checker results on each manager run ([#1227])
+  ([**@burgholzer**])
 - 🐛 Reject negative and nonfinite trace thresholds for all methods ([#1226])
   ([**@burgholzer**])
 - 🐛 Preserve the global phase of a rotation on a fixed ancillary input in the
@@ -450,6 +452,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1227]: https://github.com/munich-quantum-toolkit/qcec/pull/1227
 [#1226]: https://github.com/munich-quantum-toolkit/qcec/pull/1226
 [#1225]: https://github.com/munich-quantum-toolkit/qcec/pull/1225
 [#1224]: https://github.com/munich-quantum-toolkit/qcec/pull/1224

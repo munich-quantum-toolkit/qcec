@@ -65,6 +65,13 @@ TEST_F(SimulationTest, ClassicalStimuli) {
   std::cout << "Results:\n" << ecm.getResults() << '\n';
   EXPECT_TRUE(ecm.getResults().consideredEquivalent());
 
+  const auto setupTime = ecm.getResults().preprocessingTime;
+  ecm.run();
+  EXPECT_TRUE(ecm.getResults().consideredEquivalent());
+  EXPECT_EQ(ecm.getResults().checkerResults.size(), 1U);
+  EXPECT_EQ(ecm.getResults().performedSimulations, config.simulation.maxSims);
+  EXPECT_EQ(ecm.getResults().preprocessingTime, setupTime);
+
   qcAlternative =
       qasm3::Importer::importf("./circuits/test/test_erroneous.qasm");
   ec::EquivalenceCheckingManager ecm2(qcOriginal, qcAlternative, config);

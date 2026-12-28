@@ -79,7 +79,7 @@ public:
 
   void reset() {
     stateGenerator.clear();
-    results = Results();
+    results = Results{.preprocessingTime = setupTime};
     const std::lock_guard lock(checkersMutex);
     checkers.clear();
   }
@@ -176,6 +176,7 @@ protected:
   std::mutex checkersMutex;
   std::vector<std::unique_ptr<EquivalenceChecker>> checkers;
 
+  double setupTime{};
   Results results{};
 
   /// Strip away qubits with no operations applied to them and which do not
