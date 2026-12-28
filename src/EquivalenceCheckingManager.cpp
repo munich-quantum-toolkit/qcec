@@ -291,11 +291,7 @@ void EquivalenceCheckingManager::setupAncillariesAndGarbage() {
     removed.push_back(largerCircuit.removeQubit(logicalQubitIndex));
   }
 
-  // add appropriate ancillary register to smaller circuit
-  smallerCircuit.addAncillaryRegister(qubitDifference, "anc_qcec");
-
-  // reverse iterate over the removed qubits and add them back into the larger
-  // circuit as ancillary
+  // Idle-wire removal can leave gaps in the physical indices.
   const auto rend = removed.rend();
   for (auto it = removed.rbegin(); it != rend; ++it) {
     largerCircuit.addAncillaryQubit(it->first, it->second);
@@ -304,9 +300,7 @@ void EquivalenceCheckingManager::setupAncillariesAndGarbage() {
       largerCircuit.setLogicalQubitGarbage(
           static_cast<qc::Qubit>(largerCircuit.getNqubits() - 1));
     }
-    // also set the appropriate qubits in the smaller circuit as garbage
-    smallerCircuit.setLogicalQubitGarbage(
-        static_cast<qc::Qubit>(largerCircuit.getNqubits() - 1));
+    smallerCircuit.addAncillaryQubit(it->first, std::nullopt);
   }
 }
 
