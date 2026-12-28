@@ -205,4 +205,22 @@ TEST_F(SimulationTest, GlobalStimuliAncillaryQubit) {
   std::cout << ecm.getResults() << "\n";
   std::cout << ecm.getFirstCircuit() << '\n' << ecm.getSecondCircuit() << '\n';
   EXPECT_TRUE(ecm.getResults().consideredEquivalent());
+
+  // A control on the leading ancillary wire is always inactive.
+  qcOriginal = qc::QuantumComputation(3);
+  qcOriginal.setLogicalQubitAncillary(0);
+  qcOriginal.h(1);
+  qcOriginal.x(2);
+  qcAlternative = qcOriginal;
+  qcAlternative.cz(0, 1);
+  for (const auto type : {
+           ec::StateType::ComputationalBasis,
+           ec::StateType::Random1QBasis,
+           ec::StateType::Stabilizer,
+       }) {
+    config.simulation.stateType = type;
+    ec::EquivalenceCheckingManager manager(qcOriginal, qcAlternative, config);
+    manager.run();
+    EXPECT_TRUE(manager.getResults().consideredEquivalent());
+  }
 }

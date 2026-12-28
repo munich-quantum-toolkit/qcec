@@ -142,10 +142,16 @@ dd::VectorDD StateGenerator::generateRandomStabilizerState(
   // determine how many qubits truly are random
   const std::size_t randomQubits = totalQubits - ancillaryQubits;
 
-  // generate a random Clifford circuit with the appropriate depth
+  if (randomQubits == 0U) {
+    return dd::makeZeroState(totalQubits, dd);
+  }
+
+  // Use at least one Clifford layer even for a single free input.
   const auto rcs = detail::createRandomCliffordCircuit(
       static_cast<qc::Qubit>(randomQubits),
-      static_cast<std::size_t>(std::round(std::log2(randomQubits))), mt());
+      static_cast<std::size_t>(
+          std::max(1., std::round(std::log2(randomQubits)))),
+      mt());
 
   // generate the associated stabilizer state by simulating the Clifford
   // circuit
