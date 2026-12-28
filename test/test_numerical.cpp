@@ -24,6 +24,8 @@
 
 #include <chrono>
 #include <gtest/gtest.h>
+#include <limits>
+#include <stdexcept>
 #include <type_traits>
 
 namespace {
@@ -92,6 +94,23 @@ TYPED_TEST(NumericalFailureTest, ZeroStateIsInconclusive) {
         }
       }
     }
+  }
+}
+
+TEST_F(NumericalFailureFlowTest, RejectsInvalidTraceThreshold) {
+  const auto identity = qc::QuantumComputation(1);
+  auto flipped = identity;
+  flipped.x(0);
+  ec::Configuration config;
+  config.execution.method = "alternating";
+  for (const auto threshold : {
+           -1.,
+           std::numeric_limits<double>::infinity(),
+           std::numeric_limits<double>::quiet_NaN(),
+       }) {
+    config.functionality.traceThreshold = threshold;
+    ec::EquivalenceCheckingManager manager(identity, flipped, config);
+    EXPECT_THROW(manager.run(), std::invalid_argument);
   }
 }
 
