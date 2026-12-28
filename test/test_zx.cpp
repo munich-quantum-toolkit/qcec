@@ -201,6 +201,16 @@ TEST_F(ZXTest, Ancilla) {
   ecm->run();
 
   EXPECT_TRUE(ecm->getResults().consideredEquivalent());
+
+  // Wire 1 stays at physical index 1 after removing idle wire 0.
+  qc1 = qc::QuantumComputation(2);
+  qc2 = qc::QuantumComputation(3);
+  qc1.h(1);
+  qc2.h(1);
+  qc2.cx(2, 1);
+  ecm = std::make_unique<ec::EquivalenceCheckingManager>(qc1, qc2, config);
+  ecm->run();
+  EXPECT_EQ(ecm->equivalence(), ec::EquivalenceCriterion::Equivalent);
 }
 
 TEST_F(ZXTest, CompareAncillaryOutputs) {
