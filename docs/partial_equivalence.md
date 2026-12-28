@@ -99,8 +99,8 @@ when the `check_partial_equivalence` option is set to `True`.
 2. **Alternating Equivalence Checker:** The checker applies the circuits from
    opposite sides to construct their relative functionality. Without ancillary
    inputs, it uses the same measured-output block comparison as the construction
-   checker. With ancillary inputs, each common ancillary qubit must be idle in
-   at least one circuit. For the input maps $A$ and $B$, the checker forms
+   checker. Both circuits may use the same ancillary inputs. They must agree on
+   which inputs are ancillary. For the input maps $A$ and $B$, the checker forms
    $M = A B^\dagger$ and compares the measurement effects of $M$ and
    $M^\dagger M = B B^\dagger$. This preserves the distance between the effects
    of $A$ and $B$.

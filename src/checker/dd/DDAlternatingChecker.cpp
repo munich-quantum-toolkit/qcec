@@ -38,14 +38,10 @@ void DDAlternatingChecker::initialize() {
   functionality = initialMatrix(qc1->getGlobalPhase() - qc2->getGlobalPhase());
   dd->incRef(functionality);
 
-  // Only count ancillaries that are present in but not acted upon in both of
-  // the circuits. Otherwise, the alternating checker must not be used.
-  // Counter-example: H |0><0| H^-1 = [[0.5, 0.5], [0.5, 0.5]] != |0><0|
-  if (!canHandle(*qc1, *qc2)) {
+  if (!canHandle(*qc1, *qc2,
+                 configuration.functionality.checkPartialEquivalence)) {
     throw std::invalid_argument(
-        "Alternating checker must not be used for "
-        "circuits that both have non-idle ancillary "
-        "qubits. Use the construction checker instead.");
+        "The alternating method does not support these ancillary qubits.");
   }
 
   std::vector<bool> ancillary(nqubits);
@@ -54,12 +50,7 @@ void DDAlternatingChecker::initialize() {
         qc1->logicalQubitIsAncillary(q) && qc2->logicalQubitIsAncillary(q);
   }
 
-  // reduce the ancillary qubit contributions
-  // [1 0] if the qubit is no ancillary, or it is acted upon by both circuits
-  // [0 1]
-  //
-  // [1 0] (= |0><0|) for an ancillary only acted on in one circuit
-  // [0 0]
+  // Project each common ancillary input onto zero between the two circuits.
   functionality = dd->reduceAncillae(functionality, ancillary);
 }
 
@@ -331,8 +322,12 @@ EquivalenceCriterion DDAlternatingChecker::checkEquivalence() {
 }
 
 bool DDAlternatingChecker::canHandle(const qc::QuantumComputation& qc1,
-                                     const qc::QuantumComputation& qc2) {
+                                     const qc::QuantumComputation& qc2,
+                                     const bool partial) {
   assert(qc1.getNqubits() == qc2.getNqubits());
+  if (partial) {
+    return qc1.getAncillary() == qc2.getAncillary();
+  }
   const auto nqubits = qc1.getNqubits();
 
   for (auto qubit = static_cast<std::make_signed_t<qc::Qubit>>(nqubits - 1U);

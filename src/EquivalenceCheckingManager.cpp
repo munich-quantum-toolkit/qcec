@@ -453,7 +453,8 @@ void EquivalenceCheckingManager::validateAndNormalizeConfiguration() {
   }
 
   if (configuration.shouldRunChecker("alternating") &&
-      !DDAlternatingChecker::canHandle(qc1, qc2)) {
+      !DDAlternatingChecker::canHandle(
+          qc1, qc2, configuration.functionality.checkPartialEquivalence)) {
     if (method != "auto") {
       throw std::invalid_argument(
           "The alternating method does not support these ancillary qubits.");
