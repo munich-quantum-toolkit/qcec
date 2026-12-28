@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Avoid scanning the circuits once per wire during idle-wire removal
+  ([#1233]) ([**@burgholzer**])
 - ⚡ Avoid repeated wire scans when scheduling wide gates ([#1232])
   ([**@burgholzer**])
 - ✨ Allow both circuits to use the same ancillary inputs during alternating
@@ -462,6 +464,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1233]: https://github.com/munich-quantum-toolkit/qcec/pull/1233
 [#1232]: https://github.com/munich-quantum-toolkit/qcec/pull/1232
 [#1231]: https://github.com/munich-quantum-toolkit/qcec/pull/1231
 [#1230]: https://github.com/munich-quantum-toolkit/qcec/pull/1230

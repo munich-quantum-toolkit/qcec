@@ -172,9 +172,6 @@ void normalizeMeasurementOutputs(qc::QuantumComputation& first,
 
 [[nodiscard]] bool canRemoveIdleQubit(const qc::QuantumComputation& circuit,
                                       const qc::Qubit q) {
-  if (!circuit.isIdleQubit(q)) {
-    return false;
-  }
   // An idle wire must map to itself or be absent from both sides of the output
   // map.
   const auto& outputs = circuit.outputPermutation;
@@ -276,11 +273,19 @@ void materializeRelativePermutation(qc::QuantumComputation& qc1,
 void EquivalenceCheckingManager::stripIdleQubits() {
   auto& largerCircuit = qc1.getNqubits() > qc2.getNqubits() ? qc1 : qc2;
   auto& smallerCircuit = qc1.getNqubits() > qc2.getNqubits() ? qc2 : qc1;
+  std::vector<bool> used(largerCircuit.getNqubits());
+  for (const auto* circuit : {&qc1, &qc2}) {
+    for (const auto& op : *circuit) {
+      for (const auto q : op->getUsedQubits()) {
+        used.at(q) = true;
+      }
+    }
+  }
   // Elision aligns both input layouts. Removing high indices first keeps
   // physical and logical indices equal for the remaining candidates.
   for (auto i = largerCircuit.getNqubits(); i > 0; --i) {
     const auto q = static_cast<qc::Qubit>(i - 1);
-    if (!canRemoveIdleQubit(largerCircuit, q)) {
+    if (used.at(q) || !canRemoveIdleQubit(largerCircuit, q)) {
       continue;
     }
     if (q < smallerCircuit.getNqubits()) {
