@@ -23,6 +23,7 @@
 #include <memory>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 namespace ec {
 enum class Direction : bool { Left = true, Right = false };
@@ -39,12 +40,17 @@ public:
 
   void reset() noexcept {
     iterator = qc->begin();
+    retained.clear();
     permutation = qc->initialLayout;
   }
 
-  [[nodiscard]] bool finished() const noexcept { return iterator == end; }
+  [[nodiscard]] bool finished() const noexcept {
+    return retained.empty() && iterator == end;
+  }
 
-  const std::unique_ptr<qc::Operation>& operator()() const { return *iterator; }
+  const std::unique_ptr<qc::Operation>& operator()() const {
+    return *getIterator();
+  }
 
   [[nodiscard]] const DDType& getInternalState() const noexcept {
     return internalState;
@@ -59,10 +65,10 @@ public:
   }
 
   [[nodiscard]] dd::MatrixDD getDD() {
-    return dd::getDD(**iterator, *package, permutation);
+    return dd::getDD(**getIterator(), *package, permutation);
   }
   [[nodiscard]] dd::MatrixDD getInverseDD() {
-    return dd::getInverseDD(**iterator, *package, permutation);
+    return dd::getInverseDD(**getIterator(), *package, permutation);
   }
 
   [[nodiscard]] const qc::QuantumComputation* getCircuit() const noexcept {
@@ -70,14 +76,31 @@ public:
   }
 
   qc::QuantumComputation::const_iterator getIterator() const {
-    return iterator;
+    return retained.empty() ? iterator : retained.back();
   }
 
   [[nodiscard]] bool hasSamePermutation(const TaskManager& other) const {
     return permutation == other.permutation;
   }
 
-  void advanceIterator() { ++iterator; }
+  [[nodiscard]] std::size_t remaining() const noexcept {
+    return retained.empty() ? static_cast<std::size_t>(end - iterator)
+                            : retained.size();
+  }
+
+  /// Resume with the surviving gates stored in reverse circuit order.
+  void retain(std::vector<qc::QuantumComputation::const_iterator> gates) {
+    assert(finished());
+    retained = std::move(gates);
+  }
+
+  void advanceIterator() {
+    if (retained.empty()) {
+      ++iterator;
+    } else {
+      retained.pop_back();
+    }
+  }
 
   void applyGate(DDType& to) {
     auto saved = to;
@@ -94,18 +117,18 @@ public:
     package->incRef(to);
     package->decRef(saved);
     package->garbageCollect();
-    ++iterator;
+    advanceIterator();
   }
 
   void applySwapOperations() {
-    while (!finished() && (*iterator)->getType() == qc::SWAP &&
-           !(*iterator)->isControlled()) {
-      const auto& targets = (*iterator)->getTargets();
+    while (!finished() && (*getIterator())->getType() == qc::SWAP &&
+           !(*getIterator())->isControlled()) {
+      const auto& targets = (*getIterator())->getTargets();
       assert(targets.size() == 2);
       const auto t1 = targets[0];
       const auto t2 = targets[1];
       std::swap(permutation.at(t1), permutation.at(t2));
-      ++iterator;
+      advanceIterator();
     }
   }
 
@@ -161,6 +184,7 @@ private:
   qc::Permutation permutation{};
   decltype(qc->begin()) iterator;
   decltype(qc->end()) end;
+  std::vector<qc::QuantumComputation::const_iterator> retained;
   DDType internalState{};
 };
 } // namespace ec

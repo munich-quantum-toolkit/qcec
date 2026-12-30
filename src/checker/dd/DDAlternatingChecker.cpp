@@ -17,10 +17,12 @@
 #include "checker/dd/TaskManager.hpp"
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/LookaheadApplicationScheme.hpp"
+#include "dd/ComplexNumbers.hpp"
 #include "dd/Operations.hpp"
 #include "dd/Package.hpp"
 #include "ir/Definitions.hpp"
 #include "ir/Permutation.hpp"
+#include "ir/operations/CompoundOperation.hpp"
 #include "ir/operations/Operation.hpp"
 
 #include <algorithm>
@@ -30,6 +32,7 @@
 #include <ranges>
 #include <stdexcept>
 #include <type_traits>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -62,9 +65,10 @@ constexpr std::size_t MAX_BLOCK_QUBITS = 3;
 /// Track the next operation on each logical qubit without building its DD.
 struct Frontier {
   struct Gate {
-    const qc::Operation* op;
+    qc::QuantumComputation::const_iterator it;
     qc::Targets wires;
     std::size_t hits = 0;
+    bool removed = false;
   };
 
   const qc::Permutation* layout;
@@ -76,11 +80,10 @@ struct Frontier {
   Frontier(TaskManager<dd::MatrixDD>& task, const EquivalenceChecker& checker,
            const std::size_t nqubits)
       : layout(&task.getCircuit()->initialLayout), pending(nqubits + 1U) {
-    gates.reserve(static_cast<std::size_t>(task.getCircuit()->cend() -
-                                           task.getIterator()));
-    while (!task.finished() && !checker.isDone()) {
-      const auto& op = *task();
-      auto& wires = gates.emplace_back(Gate{.op = &op, .wires = {}}).wires;
+    gates.reserve(task.remaining());
+    const auto append = [&](const auto it) {
+      const auto& op = **it;
+      auto& wires = gates.emplace_back(Gate{.it = it, .wires = {}}).wires;
       const auto used = op.getUsedQubits();
       wires.reserve(used.size());
       for (const auto q : used) {
@@ -94,6 +97,19 @@ struct Frontier {
         pending.at(q).push_back(remaining);
       }
       ++remaining;
+    };
+    // A fused run can straddle the start of the common output gates.
+    while (!task.finished() && !checker.isDone()) {
+      const auto* compound =
+          dynamic_cast<const qc::CompoundOperation*>(task().get());
+      if (compound != nullptr && !compound->isControlled() &&
+          compound->getUsedQubits().size() == 1) {
+        for (auto it = compound->cbegin(); it != compound->cend(); ++it) {
+          append(it);
+        }
+      } else {
+        append(task.getIterator());
+      }
       task.advanceIterator();
     }
   }
@@ -107,24 +123,111 @@ struct Frontier {
     for (const auto q : gates[i].wires) {
       pending[q].pop_back();
     }
-    gates[i].op = nullptr;
+    gates[i].removed = true;
     --remaining;
-    while (next < gates.size() && gates[next].op == nullptr) {
+    while (next < gates.size() && gates[next].removed) {
       ++next;
     }
   }
 
-  // Disjoint gates can cancel in any order at the outputs.
-  void cancelOutputs(Frontier& other, const EquivalenceChecker& checker) {
-    for (auto i = gates.size(); i > 0 && !checker.isDone();) {
-      const auto& gate = gates[--i];
-      const auto& stack = other.pending[gate.wires.front()];
-      if (!stack.empty() && gate.op->equals(*other.gates[stack.back()].op) &&
-          ready(i) && other.ready(stack.back())) {
-        other.pop(stack.back());
-        pop(i);
+  // Compare output runs of any length up to phase. On an idle partner
+  // wire we can instead cancel an input run against its inverse at the
+  // output, since conjugation preserves the distance to identity.
+  double cancelRuns(Frontier& other, qc::Qubit q, dd::Package& package,
+                    const EquivalenceChecker& checker) {
+    auto& left = pending[q];
+    auto& right = other.pending[q];
+    const bool inverse = this == &other;
+    const auto scan = [&](const Frontier& side, bool input, auto visit) {
+      auto block = dd::MatrixDD::one();
+      const auto& stack = side.pending[q];
+      for (std::size_t n = 1; n <= stack.size() && !checker.isDone(); ++n) {
+        const auto& gate = side.gates[stack[input ? n - 1 : stack.size() - n]];
+        if (gate.wires.size() != 1) {
+          break;
+        }
+        block = package.multiply(block,
+                                 dd::getDD(**gate.it, package, *layout, input));
+        if (block.isZeroTerminal()) {
+          break;
+        }
+        visit(block, n);
+      }
+    };
+    // A normalized node identifies a unitary up to its root phase.
+    std::unordered_map<const dd::mNode*, std::pair<std::size_t, double>> runs;
+    scan(*this, false, [&](const auto& block, auto n) {
+      runs[block.p] = {n, dd::ComplexNumbers::arg(block.w)};
+    });
+    std::size_t x = 0;
+    std::size_t y = 0;
+    double phase = 0.;
+    scan(other, inverse, [&](const auto& block, auto n) {
+      const auto it = runs.find(block.p);
+      if (it != runs.end() &&
+          (!inverse || it->second.first + n <= left.size())) {
+        x = it->second.first;
+        y = n;
+        phase = it->second.second - dd::ComplexNumbers::arg(block.w);
+      }
+    });
+    if (inverse) {
+      for (std::size_t i = 0; i < y; ++i) {
+        gates[left[i]].removed = true;
+      }
+      remaining -= y;
+      left.erase(left.begin(), left.begin() + static_cast<std::ptrdiff_t>(y));
+    } else {
+      for (std::size_t i = 0; i < y; ++i) {
+        other.pop(right.back());
       }
     }
+    for (std::size_t i = 0; i < x; ++i) {
+      pop(left.back());
+    }
+    return phase;
+  }
+
+  double cancelOutputs(Frontier& other, const EquivalenceChecker& checker,
+                       dd::Package& package) {
+    double phase = 0.;
+    for (auto i = gates.size(); i > 0 && !checker.isDone();) {
+      const auto& gate = gates[--i];
+      if (gate.removed || !ready(i)) {
+        continue;
+      }
+      const auto q = gate.wires.front();
+      const auto& stack = other.pending[q];
+      if (stack.empty() || !other.ready(stack.back())) {
+        continue;
+      }
+      const auto& partner = other.gates[stack.back()];
+      if ((*gate.it)->equals(**partner.it)) {
+        other.pop(stack.back());
+        pop(i);
+      } else if (gate.wires.size() == 1 && gate.wires == partner.wires) {
+        phase += cancelRuns(other, q, package, checker);
+      }
+    }
+    for (qc::Qubit q = 0; q < pending.size() - 1 && !checker.isDone(); ++q) {
+      if (other.pending[q].empty() && pending[q].size() > 1) {
+        phase += cancelRuns(*this, q, package, checker);
+      } else if (pending[q].empty() && other.pending[q].size() > 1) {
+        phase -= other.cancelRuns(other, q, package, checker);
+      }
+    }
+    return phase;
+  }
+
+  void resume(TaskManager<dd::MatrixDD>& task) const {
+    std::vector<qc::QuantumComputation::const_iterator> retained;
+    retained.reserve(remaining);
+    for (const auto& gate : std::views::reverse(gates)) {
+      if (!gate.removed) {
+        retained.push_back(gate.it);
+      }
+    }
+    task.retain(std::move(retained));
   }
 
   void startFromInputs() {
@@ -171,7 +274,7 @@ struct Frontier {
       if (i == gates.size()) {
         break;
       }
-      const auto matrix = dd::getDD(*gates[i].op, package, *layout, inverse);
+      const auto matrix = dd::getDD(**gates[i].it, package, *layout, inverse);
       block = inverse ? package.multiply(block, matrix)
                       : package.multiply(matrix, block);
       pop(i);
@@ -185,31 +288,52 @@ struct Frontier {
 } // namespace
 
 void DDAlternatingChecker::applyBlocks() {
-  // Process SWAPs as gates so both schedules keep a fixed wire mapping.
+  const bool blocks = configuration.application.alternatingScheme ==
+                      ApplicationSchemeType::Frontier;
+  // Output cancellation needs a common wire mapping on both sides.
   const bool sameLayout = taskManager1.hasSamePermutation(taskManager2);
+  const bool cancel = !configuration.functionality.checkPartialEquivalence &&
+                      !hasAncillaryInputs() && sameLayout &&
+                      qc1->outputPermutation == qc2->outputPermutation;
+  if (!blocks && !cancel) {
+    return;
+  }
   if (functionality.isIdentity() && sameLayout) {
     while (!isDone() && gatesAreIdentical()) {
       taskManager1.advanceIterator();
       taskManager2.advanceIterator();
     }
   }
-  if (taskManager1.finished() || taskManager2.finished() || isDone()) {
+  if (isDone() || (taskManager1.finished() && taskManager2.finished())) {
     return;
   }
   Frontier left(taskManager1, *this, nqubits);
   Frontier right(taskManager2, *this, nqubits);
-  // Conjugation preserves the Frobenius distance to identity.
-  if (!configuration.functionality.checkPartialEquivalence &&
-      !hasAncillaryInputs() && sameLayout &&
-      qc1->outputPermutation == qc2->outputPermutation) {
-    left.cancelOutputs(right, *this);
+  if (isDone()) {
+    return;
+  }
+  if (cancel) {
+    const auto phase = left.cancelOutputs(right, *this, *dd);
+    if (phase != 0.) {
+      dd->decRef(functionality);
+      functionality =
+          initialMatrix(qc1->getGlobalPhase() - qc2->getGlobalPhase() + phase);
+      dd->incRef(functionality);
+    }
+  }
+  if (!blocks) {
+    left.resume(taskManager1);
+    right.resume(taskManager2);
+    return;
   }
   left.startFromInputs();
   right.startFromInputs();
   while ((left.remaining != 0 || right.remaining != 0) && !isDone()) {
     // Start with the side that has the larger fraction left.
-    const bool preferLeft = left.remaining * right.gates.size() >=
-                            right.remaining * left.gates.size();
+    const bool preferLeft =
+        right.remaining == 0 ||
+        (left.remaining != 0 && left.remaining * right.gates.size() >=
+                                    right.remaining * left.gates.size());
     const auto& wires = preferLeft ? left.anchor(right) : right.anchor(left);
     // Build the inverse on the right in reverse multiplication order.
     const auto a = left.take(wires, *dd, *this, false);
@@ -223,9 +347,9 @@ void DDAlternatingChecker::applyBlocks() {
 }
 
 void DDAlternatingChecker::execute() {
+  applyBlocks();
   if (configuration.application.alternatingScheme ==
       ApplicationSchemeType::Frontier) {
-    applyBlocks();
     return;
   }
   while (!taskManager1.finished() && !taskManager2.finished() && !isDone()) {

@@ -30,12 +30,8 @@ public:
 
   std::pair<size_t, size_t> operator()() noexcept override {
     // compute the remaining size of the circuits
-    const auto size1 = static_cast<std::size_t>(
-        std::distance(this->taskManager1->getIterator(),
-                      this->taskManager1->getCircuit()->cend()));
-    const auto size2 = static_cast<std::size_t>(
-        std::distance(this->taskManager2->getIterator(),
-                      this->taskManager2->getCircuit()->cend()));
+    const auto size1 = this->taskManager1->remaining();
+    const auto size2 = this->taskManager2->remaining();
     assert(size1 > 0U && size2 > 0U);
 
     if (singleQubitGateFusionEnabled) {

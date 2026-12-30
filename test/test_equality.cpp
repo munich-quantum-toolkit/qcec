@@ -384,6 +384,48 @@ TEST_F(EqualityTest, FrontierSchemeRespectsSharedControls) {
   }
 }
 
+TEST_F(EqualityTest, LocalizedPhaseBeforeCommonBasisChange) {
+  // A single sign change has normalized Frobenius distance 2 / sqrt(2^44).
+  // After conjugation by H on every wire, each entry differs by only 2^-43.
+  constexpr qc::Qubit width = 44;
+  qc::Controls controls;
+  for (qc::Qubit q = 1; q < width; ++q) {
+    controls.emplace(q);
+  }
+  qc1 = qc::QuantumComputation(width);
+  qc2 = qc::QuantumComputation(width);
+  qc::QuantumComputation solo(width);
+  for (qc::Qubit q = 0; q < width; ++q) {
+    solo.sdg(q);
+    solo.h(q);
+  }
+  solo.mcz(controls, 0);
+  qc1.mcz(controls, 0);
+  for (qc::Qubit q = 0; q < width; ++q) {
+    qc1.h(q);
+    qc1.s(q);
+    // H Rx(pi/2) equals S H up to global phase.
+    for (auto* circuit : {&qc2, &solo}) {
+      circuit->rx(qc::PI / 4., q);
+      circuit->rx(qc::PI / 4., q);
+      circuit->h(q);
+    }
+  }
+  config.execution.runAlternatingChecker = true;
+  for (const auto scheme : {ec::ApplicationSchemeType::Frontier,
+                            ec::ApplicationSchemeType::Proportional}) {
+    config.application.alternatingScheme = scheme;
+    ec::EquivalenceCheckingManager manager(qc1, qc2, config);
+    manager.run();
+    EXPECT_EQ(manager.equivalence(), ec::EquivalenceCriterion::NotEquivalent);
+    ec::EquivalenceCheckingManager againstIdentity(
+        solo, qc::QuantumComputation(width), config);
+    againstIdentity.run();
+    EXPECT_EQ(againstIdentity.equivalence(),
+              ec::EquivalenceCriterion::NotEquivalent);
+  }
+}
+
 TEST_F(EqualityTest, CommonGateActsOnDifferentOutputs) {
   qc1 = qc::QuantumComputation(2);
   qc2 = qc::QuantumComputation(2);
