@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Speed up the frontier scheme by grouping successive gates that share a
+  target ([#1240]) ([**@burgholzer**])
 - ⚡ Avoid scanning the circuits once per wire during idle-wire removal
   ([#1233]) ([**@burgholzer**])
 - ⚡ Avoid repeated wire scans when scheduling wide gates ([#1232])
@@ -22,8 +24,8 @@ releases may include breaking changes.
   reordering ([#1222]) ([**@burgholzer**])
 - ⚡ Reduce manager setup time by seeding the simulation generator once
   ([#1218]) ([**@burgholzer**])
-- ⚡ Fuse runs of single-qubit gates in linear time ([#1216])
-  ([**@burgholzer**])
+- ⚡ Fuse runs of single-qubit gates in linear time and keep unaffected runs
+  fused after output cancellation ([#1216], [#1240]) ([**@burgholzer**])
 - ⚡ Speed up preprocessing by removing final measurements in a single pass
   ([#1214]) ([**@burgholzer**])
 - ✨ Use the frontier scheme by default in the alternating checker ([#1209])
