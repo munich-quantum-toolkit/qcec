@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⚡ Speed up the frontier scheme by grouping successive gates that share a
+  target ([#1240]) ([**@burgholzer**])
 - ⚡ Avoid scanning the circuits once per wire during idle-wire removal
   ([#1233]) ([**@burgholzer**])
 - ⚡ Avoid repeated wire scans when scheduling wide gates ([#1232])
@@ -22,8 +24,8 @@ releases may include breaking changes.
   reordering ([#1222]) ([**@burgholzer**])
 - ⚡ Reduce manager setup time by seeding the simulation generator once
   ([#1218]) ([**@burgholzer**])
-- ⚡ Fuse runs of single-qubit gates in linear time ([#1216])
-  ([**@burgholzer**])
+- ⚡ Fuse runs of single-qubit gates in linear time and keep unaffected runs
+  fused after output cancellation ([#1216], [#1240]) ([**@burgholzer**])
 - ⚡ Speed up preprocessing by removing final measurements in a single pass
   ([#1214]) ([**@burgholzer**])
 - ✨ Use the frontier scheme by default in the alternating checker ([#1209])
@@ -43,6 +45,8 @@ releases may include breaking changes.
 
 ### Fixed
 
+- 🐛 Preserve localized phase differences when the alternating checker cancels
+  common changes of basis ([#1240]) ([**@burgholzer**])
 - 🐛 Reject small rotations above the projective distance threshold even when
   the trace rounds to one ([#1234]) ([**@burgholzer**])
 - 🐛 Compare partial outputs correctly when circuits use different scratch wires
@@ -466,6 +470,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#1240]: https://github.com/munich-quantum-toolkit/qcec/pull/1240
 [#1234]: https://github.com/munich-quantum-toolkit/qcec/pull/1234
 [#1233]: https://github.com/munich-quantum-toolkit/qcec/pull/1233
 [#1232]: https://github.com/munich-quantum-toolkit/qcec/pull/1232
