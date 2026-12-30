@@ -18,6 +18,7 @@
 #include "checker/dd/applicationscheme/ApplicationScheme.hpp"
 #include "checker/dd/applicationscheme/LookaheadApplicationScheme.hpp"
 #include "dd/ComplexNumbers.hpp"
+#include "dd/Node.hpp"
 #include "dd/Operations.hpp"
 #include "dd/Package.hpp"
 #include "ir/Definitions.hpp"
@@ -30,6 +31,7 @@
 #include <cstddef>
 #include <nlohmann/json.hpp>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <unordered_map>
@@ -68,7 +70,8 @@ struct Frontier {
     qc::QuantumComputation::const_iterator it;
     qc::Targets wires;
     std::size_t hits = 0;
-    bool removed = false;
+    // The last gate of a fused run records its full length.
+    std::size_t groupSize = 1;
   };
 
   const qc::Permutation* layout;
@@ -77,17 +80,23 @@ struct Frontier {
   std::size_t next = 0;
   std::size_t remaining = 0;
 
-  Frontier(TaskManager<dd::MatrixDD>& task, const EquivalenceChecker& checker,
-           const std::size_t nqubits)
+  Frontier(const TaskManager<dd::MatrixDD>& task,
+           const EquivalenceChecker& checker, const std::size_t nqubits)
       : layout(&task.getCircuit()->initialLayout), pending(nqubits + 1U) {
     gates.reserve(task.remaining());
     const auto append = [&](const auto it) {
       const auto& op = **it;
       auto& wires = gates.emplace_back(Gate{.it = it, .wires = {}}).wires;
-      const auto used = op.getUsedQubits();
-      wires.reserve(used.size());
-      for (const auto q : used) {
-        wires.push_back(layout->apply(q));
+      if (op.isStandardOperation() && op.getTargets().size() == 1) {
+        wires.reserve(1 + op.getNcontrols());
+        wires.push_back(layout->apply(op.getTargets().front()));
+        for (const auto& control : op.getControls()) {
+          wires.push_back(layout->apply(control.qubit));
+        }
+      } else {
+        for (const auto q : op.getUsedQubits()) {
+          wires.push_back(layout->apply(q));
+        }
       }
       // Scalar gates commute with all qubits but must retain their phase.
       if (wires.empty()) {
@@ -99,18 +108,19 @@ struct Frontier {
       ++remaining;
     };
     // A fused run can straddle the start of the common output gates.
-    while (!task.finished() && !checker.isDone()) {
+    for (auto cursor = task.getIterator();
+         cursor != task.getCircuit()->cend() && !checker.isDone(); ++cursor) {
       const auto* compound =
-          dynamic_cast<const qc::CompoundOperation*>(task().get());
+          dynamic_cast<const qc::CompoundOperation*>(cursor->get());
       if (compound != nullptr && !compound->isControlled() &&
           compound->getUsedQubits().size() == 1) {
         for (auto it = compound->cbegin(); it != compound->cend(); ++it) {
           append(it);
         }
+        gates.back().groupSize = compound->size();
       } else {
-        append(task.getIterator());
+        append(cursor);
       }
-      task.advanceIterator();
     }
   }
 
@@ -123,9 +133,9 @@ struct Frontier {
     for (const auto q : gates[i].wires) {
       pending[q].pop_back();
     }
-    gates[i].removed = true;
+    gates[i].wires.clear();
     --remaining;
-    while (next < gates.size() && gates[next].removed) {
+    while (next < gates.size() && gates[next].wires.empty()) {
       ++next;
     }
   }
@@ -172,15 +182,12 @@ struct Frontier {
       }
     });
     if (inverse) {
-      for (std::size_t i = 0; i < y; ++i) {
-        gates[left[i]].removed = true;
-      }
-      remaining -= y;
-      left.erase(left.begin(), left.begin() + static_cast<std::ptrdiff_t>(y));
-    } else {
-      for (std::size_t i = 0; i < y; ++i) {
-        other.pop(right.back());
-      }
+      // Move the matched input gates to the same end as output gates.
+      std::ranges::rotate(right,
+                          right.begin() + static_cast<std::ptrdiff_t>(y));
+    }
+    for (std::size_t i = 0; i < y; ++i) {
+      other.pop(right.back());
     }
     for (std::size_t i = 0; i < x; ++i) {
       pop(left.back());
@@ -193,7 +200,7 @@ struct Frontier {
     double phase = 0.;
     for (auto i = gates.size(); i > 0 && !checker.isDone();) {
       const auto& gate = gates[--i];
-      if (gate.removed || !ready(i)) {
+      if (gate.wires.empty() || !ready(i)) {
         continue;
       }
       const auto q = gate.wires.front();
@@ -220,11 +227,26 @@ struct Frontier {
   }
 
   void resume(TaskManager<dd::MatrixDD>& task) const {
+    if (remaining == gates.size()) {
+      return;
+    }
     std::vector<qc::QuantumComputation::const_iterator> retained;
     retained.reserve(remaining);
-    for (const auto& gate : std::views::reverse(gates)) {
-      if (!gate.removed) {
-        retained.push_back(gate.it);
+    auto cursor = task.getCircuit()->cend();
+    auto rest = std::span{gates};
+    while (!rest.empty()) {
+      // Only split a fused gate when cancellation removed part of it.
+      const auto group = rest.last(rest.back().groupSize);
+      rest = rest.first(rest.size() - group.size());
+      --cursor;
+      const auto active = [](const Gate& gate) { return !gate.wires.empty(); };
+      if (std::ranges::all_of(group, active)) {
+        retained.push_back(cursor);
+      } else {
+        for (const auto& gate :
+             std::views::reverse(group) | std::views::filter(active)) {
+          retained.push_back(gate.it);
+        }
       }
     }
     task.retain(std::move(retained));
@@ -236,17 +258,17 @@ struct Frontier {
     }
   }
 
-  [[nodiscard]] const qc::Targets& anchor(const Frontier& other) const {
-    const auto& wires = gates[next].wires;
-    if (other.remaining != 0) {
-      const auto& candidate = other.gates[other.next].wires;
-      // Prefer the wider of two overlapping gates if it fits in one block.
-      if (candidate.size() > wires.size() &&
-          candidate.size() <= MAX_BLOCK_QUBITS &&
-          std::ranges::any_of(wires, [&](auto q) {
-            return std::ranges::find(candidate, q) != candidate.end();
-          })) {
-        return candidate;
+  [[nodiscard]] qc::Targets anchor() const {
+    auto wires = gates[next].wires;
+    // Fuse successive gates on the same target with different controls.
+    for (const auto i : std::views::reverse(pending[wires.front()])) {
+      const auto& candidate = gates[i].wires;
+      if (wires.size() >= MAX_BLOCK_QUBITS || candidate.size() > 2 ||
+          candidate.front() != wires.front()) {
+        break;
+      }
+      if (std::ranges::find(wires, candidate.back()) == wires.end()) {
+        wires.push_back(candidate.back());
       }
     }
     return wires;
@@ -309,9 +331,6 @@ void DDAlternatingChecker::applyBlocks() {
   }
   Frontier left(taskManager1, *this, nqubits);
   Frontier right(taskManager2, *this, nqubits);
-  if (isDone()) {
-    return;
-  }
   if (cancel) {
     const auto phase = left.cancelOutputs(right, *this, *dd);
     if (phase != 0.) {
@@ -321,11 +340,16 @@ void DDAlternatingChecker::applyBlocks() {
       dd->incRef(functionality);
     }
   }
+  if (isDone()) {
+    return;
+  }
   if (!blocks) {
     left.resume(taskManager1);
     right.resume(taskManager2);
     return;
   }
+  taskManager1.retain({});
+  taskManager2.retain({});
   left.startFromInputs();
   right.startFromInputs();
   while ((left.remaining != 0 || right.remaining != 0) && !isDone()) {
@@ -334,7 +358,7 @@ void DDAlternatingChecker::applyBlocks() {
         right.remaining == 0 ||
         (left.remaining != 0 && left.remaining * right.gates.size() >=
                                     right.remaining * left.gates.size());
-    const auto& wires = preferLeft ? left.anchor(right) : right.anchor(left);
+    const auto wires = (preferLeft ? left : right).anchor();
     // Build the inverse on the right in reverse multiplication order.
     const auto a = left.take(wires, *dd, *this, false);
     const auto b = right.take(wires, *dd, *this, true);
@@ -348,10 +372,6 @@ void DDAlternatingChecker::applyBlocks() {
 
 void DDAlternatingChecker::execute() {
   applyBlocks();
-  if (configuration.application.alternatingScheme ==
-      ApplicationSchemeType::Frontier) {
-    return;
-  }
   while (!taskManager1.finished() && !taskManager2.finished() && !isDone()) {
     // skip over any SWAP operations
     taskManager1.applySwapOperations();

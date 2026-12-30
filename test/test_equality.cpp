@@ -396,12 +396,15 @@ TEST_F(EqualityTest, LocalizedPhaseBeforeCommonBasisChange) {
   qc2 = qc::QuantumComputation(width);
   qc::QuantumComputation solo(width);
   for (qc::Qubit q = 0; q < width; ++q) {
+    // The final X and basis change can fuse into one operation.
+    qc1.x(q);
     solo.sdg(q);
     solo.h(q);
   }
   solo.mcz(controls, 0);
   qc1.mcz(controls, 0);
   for (qc::Qubit q = 0; q < width; ++q) {
+    qc1.x(q);
     qc1.h(q);
     qc1.s(q);
     // H Rx(pi/2) equals S H up to global phase.
@@ -412,8 +415,10 @@ TEST_F(EqualityTest, LocalizedPhaseBeforeCommonBasisChange) {
     }
   }
   config.execution.runAlternatingChecker = true;
-  for (const auto scheme : {ec::ApplicationSchemeType::Frontier,
-                            ec::ApplicationSchemeType::Proportional}) {
+  for (const auto scheme : {
+           ec::ApplicationSchemeType::Frontier,
+           ec::ApplicationSchemeType::Proportional,
+       }) {
     config.application.alternatingScheme = scheme;
     ec::EquivalenceCheckingManager manager(qc1, qc2, config);
     manager.run();

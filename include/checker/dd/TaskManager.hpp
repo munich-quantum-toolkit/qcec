@@ -10,7 +10,6 @@
 
 #pragma once
 
-#include "dd/DDpackageConfig.hpp"
 #include "dd/Node.hpp"
 #include "dd/Operations.hpp"
 #include "dd/Package.hpp"
@@ -75,7 +74,8 @@ public:
     return qc;
   }
 
-  qc::QuantumComputation::const_iterator getIterator() const {
+  [[nodiscard]] qc::QuantumComputation::const_iterator
+  getIterator() const noexcept {
     return retained.empty() ? iterator : retained.back();
   }
 
@@ -90,7 +90,7 @@ public:
 
   /// Resume with the surviving gates stored in reverse circuit order.
   void retain(std::vector<qc::QuantumComputation::const_iterator> gates) {
-    assert(finished());
+    iterator = end;
     retained = std::move(gates);
   }
 
@@ -103,7 +103,7 @@ public:
   }
 
   void applyGate(DDType& to) {
-    auto saved = to;
+    const auto saved = to;
     if constexpr (std::is_same_v<DDType, dd::VectorDD>) {
       // direction has no effect on state vector DDs
       to = package->multiply(getDD(), to);
@@ -181,7 +181,7 @@ private:
   const qc::QuantumComputation* qc{};
   dd::Package* package;
   Direction direction = Direction::Left;
-  qc::Permutation permutation{};
+  qc::Permutation permutation;
   decltype(qc->begin()) iterator;
   decltype(qc->end()) end;
   std::vector<qc::QuantumComputation::const_iterator> retained;
